@@ -3913,6 +3913,7 @@ getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').text
   document.getElementById('cloudLogin').onclick = async () => {
     status.textContent = '';
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     try { await signInWithPopup(auth, provider); }
     catch (e) {
       if (['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)) {
