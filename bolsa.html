@@ -713,9 +713,10 @@ getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').text
     try {
       const snap = await getDoc(doc(db, 'usuarios', u.uid));
       if (snap.exists() && snap.data().dados) {
-        const cloud = snap.data().dados;
+        const cloudAll = snap.data().dados;
+        const cloud = Object.fromEntries(KEYS.map(k => [k, cloudAll[k] ?? null]));
         const local = readLocal();
-        if (JSON.stringify(cloud) !== JSON.stringify(local)) {
+        if (JSON.stringify(cloud) !== JSON.stringify(local) && KEYS.some(k => cloud[k] != null)) {
           applying = true;
           KEYS.forEach(k => { if (cloud[k] != null) origSet.call(localStorage, k, cloud[k]); });
           sessionStorage.setItem('cloudLoaded', '1');
