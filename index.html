@@ -3729,6 +3729,113 @@ function pdfShell(bodyHtml, docTitle){
   ${bodyHtml}
   ${pdfConfig.footer ? `<div class="pdf-footer">${esc(pdfConfig.footer)}</div>` : ''}
   
+
+</body></html>`;
+}
+
+function generatePdfExport(list, scopeLabel, view, viewLabel){
+  let thead, tbody;
+  if(view === 'employee'){
+    thead = '<tr><th>Matrícula</th><th>Servidor afastado / Vínculo</th><th>Cargo</th><th>Motivo</th><th>Lotação / Local</th><th>Período</th><th>Doc.</th><th>Situação</th></tr>';
+    tbody = list.map(r => {
+      const dur = durationDays(r.start, r.end);
+      return `<tr>
+        <td>${esc(r.registration||'-')}</td>
+        <td><b>${esc(r.employee)}</b><br><small>${esc(r.employeeBond||'-')}</small></td>
+        <td>${esc(r.position)}</td>
+        <td>${esc(r.reason)}</td>
+        <td>${esc(r.department||'-')}<br><small>${esc(r.workplace||'-')}</small></td>
+        <td>${r.start?fmt(r.start):'-'} a ${r.end?fmt(r.end):'-'}${dur?`<br><small>${dur} dia(s)</small>`:''}</td>
+        <td>${esc(r.document||'-')}</td>
+        <td>${esc(r.status||'Ativo')}</td>
+      </tr>`;
+    }).join('');
+  } else if(view === 'replacement'){
+    thead = '<tr><th>Substituto / Vínculo</th><th>Cargo (ref. origem)</th><th>Unidade</th><th>Período substituição</th><th>Servidor afastado</th><th>Situação</th></tr>';
+    tbody = list.map(r => {
+      const repText = isNoReplacementRecord(r) ? 'Não pode ter substituto' : (r.replacement || 'Não informado');
+      const per = (r.replacementStart||r.replacementEnd) ? `${r.replacementStart?fmt(r.replacementStart):'-'} a ${r.replacementEnd?fmt(r.replacementEnd):'-'}` : '-';
+      return `<tr>
+        <td><b>${esc(repText)}</b><br><small>${esc(r.bond||'-')}</small></td>
+        <td>${esc(r.position)}</td>
+        <td>${esc(r.replacementWorkplace||r.workplace||'-')}</td>
+        <td>${esc(per)}</td>
+        <td>${esc(r.employee)}</td>
+        <td>${esc(r.status||'Ativo')}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    thead = '<tr><th>Matrícula</th><th>Servidor / Vínculo</th><th>Cargo</th><th>Motivo</th><th>Período</th><th>Lotação / Local</th><th>Substituto</th><th>Doc. / Situação</th></tr>';
+    tbody = list.map(r => {
+      const repText = isNoReplacementRecord(r) ? 'Não pode ter substituto' : (r.replacement || '—');
+      const repUnit = r.replacementWorkplace && r.replacementWorkplace !== r.workplace ? `<br><small>Unid.: ${esc(r.replacementWorkplace)}</small>` : '';
+      return `<tr>
+        <td>${esc(r.registration||'-')}</td>
+        <td><b>${esc(r.employee)}</b><br><small>${esc(r.employeeBond||'-')}</small></td>
+        <td>${esc(r.position)}</td>
+        <td>${esc(r.reason)}</td>
+        <td>${r.start?fmt(r.start):'-'} a ${r.end?fmt(r.end):'-'}</td>
+        <td>${esc(r.department||'-')}<br><small>${esc(r.workplace||'-')}</small></td>
+        <td>${esc(repText)}<br><small>${esc(r.bond||'')}</small>${repUnit}</td>
+        <td>${esc(r.document||'Pendente')}<br><b>${esc(r.status||'Ativo')}</b></td>
+      </tr>`;
+    }).join('');
+  }
+  const body = `
+    <p class="meta">Grupo: <b>${esc(scopeLabel)}</b> · Recorte: <b>${esc(viewLabel)}</b> · Emitido em ${new Date().toLocaleString('pt-BR')} · Total: ${list.length}</p>
+    <table><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+  printHtmlSafe(pdfShell(body, pdfConfig.title || ''));
+}
+
+function generateExecutiveSummaryPdf(){
+  const scoped = getDashboardRecords();
+  const active = scoped.filter(r => r.status !== 'Encerrado');
+  const covered = scoped.filter(r => getReplacementState(r) === 'covered').length;
+  const available = scoped.filter(r => getReplacementState(r) === 'available').length;
+  const rate = (covered + available) ? Math.round((covered / (covered + available)) * 100) : 0;
+  const risk = active.filter(r => { const n = deadline(r); return n !== null && n <= 30; })
+    .sort((a,b) => deadline(a) - deadline(b));
+  const noDoc = scoped.filter(r => !r.document?.trim()).length;
+  const conflicts = getAllActiveConflicts(scoped).length;
+  const tbl = items => `<table><thead><tr><th>Descrição</th><th style="width:70px;text-align:right">Qtd.</th></tr></thead><tbody>${items.length ? items.map(([k,v]) => `<tr><td>${esc(k)}</td><td style="text-align:right"><b>${v}</b></td></tr>`).join('') : '<tr><td colspan="2">Sem dados</td></tr>'}</tbody></table>`;
+
+  const body = `
+    <p class="meta">Resumo Executivo (baseado no recorte atual do Dashboard) · Emitido em ${new Date().toLocaleString('pt-BR')}</p>
+    <div class="kpi-grid">
+      <div class="kpi"><small>Total no recorte</small><b>${scoped.length}</b></div>
+      <div class="kpi"><small>Taxa de cobertura</small><b>${rate}%</b></div>
+      <div class="kpi"><small>Vagas abertas</small><b>${available}</b></div>
+      <div class="kpi"><small>Sem documento</small><b>${noDoc}</b></div>
+      <div class="kpi"><small>Conflitos subst.</small><b>${conflicts}</b></div>
+    </div>
+    <div class="cols2">
+      <div><h4>Principais motivos</h4>${tbl(countBy(scoped, r => r.reason, 8))}</div>
+      <div><h4>Distribuição por lotação</h4>${tbl(countBy(scoped, r => r.department, 8))}</div>
+    </div>
+    <h4>Prazos vencidos ou a vencer em até 30 dias (${risk.length})</h4>
+    <table><thead><tr><th>Servidor</th><th>Lotação / Unidade</th><th>Motivo</th><th>Data final</th><th>Prazo</th><th>Substituto</th></tr></thead><tbody>
+      ${risk.length ? risk.map(r => `<tr>
+        <td><b>${esc(r.employee)}</b></td>
+        <td>${esc(r.department||'-')} / ${esc(r.workplace||'-')}</td>
+        <td>${esc(r.reason)}</td>
+        <td>${fmt(r.end)}</td>
+        <td>${esc(alertInfo(r)?.label || '-')}</td>
+        <td>${esc(isNoReplacementRecord(r) ? 'Bloqueado' : (r.replacement||'Vaga aberta'))}</td>
+      </tr>`).join('') : '<tr><td colspan="6">Nenhum afastamento vencido ou com vencimento próximo.</td></tr>'}
+    </tbody></table>`;
+  printHtmlSafe(pdfShell(body, 'Resumo Simplificado'));
+}
+$('headerSummaryBtn').onclick = generateExecutiveSummaryPdf;
+$('exportSummaryPdfBtn').onclick = generateExecutiveSummaryPdf;
+
+/* =========================================================
+   14. INICIALIZAÇÃO
+   ========================================================= */
+initLists();
+loadAll();
+render();
+})();
+</script>
 <!-- ===== NUVEM: Firebase (login Google) =====
   1) Crie um projeto em https://console.firebase.google.com
   2) Ative Authentication > Sign-in method > Google
@@ -3836,112 +3943,6 @@ if (firebaseConfig.apiKey === 'COLE_AQUI') {
     info.textContent = '☁️ ' + u.email;
   });
 }
-</script>
-</body></html>`;
-}
-
-function generatePdfExport(list, scopeLabel, view, viewLabel){
-  let thead, tbody;
-  if(view === 'employee'){
-    thead = '<tr><th>Matrícula</th><th>Servidor afastado / Vínculo</th><th>Cargo</th><th>Motivo</th><th>Lotação / Local</th><th>Período</th><th>Doc.</th><th>Situação</th></tr>';
-    tbody = list.map(r => {
-      const dur = durationDays(r.start, r.end);
-      return `<tr>
-        <td>${esc(r.registration||'-')}</td>
-        <td><b>${esc(r.employee)}</b><br><small>${esc(r.employeeBond||'-')}</small></td>
-        <td>${esc(r.position)}</td>
-        <td>${esc(r.reason)}</td>
-        <td>${esc(r.department||'-')}<br><small>${esc(r.workplace||'-')}</small></td>
-        <td>${r.start?fmt(r.start):'-'} a ${r.end?fmt(r.end):'-'}${dur?`<br><small>${dur} dia(s)</small>`:''}</td>
-        <td>${esc(r.document||'-')}</td>
-        <td>${esc(r.status||'Ativo')}</td>
-      </tr>`;
-    }).join('');
-  } else if(view === 'replacement'){
-    thead = '<tr><th>Substituto / Vínculo</th><th>Cargo (ref. origem)</th><th>Unidade</th><th>Período substituição</th><th>Servidor afastado</th><th>Situação</th></tr>';
-    tbody = list.map(r => {
-      const repText = isNoReplacementRecord(r) ? 'Não pode ter substituto' : (r.replacement || 'Não informado');
-      const per = (r.replacementStart||r.replacementEnd) ? `${r.replacementStart?fmt(r.replacementStart):'-'} a ${r.replacementEnd?fmt(r.replacementEnd):'-'}` : '-';
-      return `<tr>
-        <td><b>${esc(repText)}</b><br><small>${esc(r.bond||'-')}</small></td>
-        <td>${esc(r.position)}</td>
-        <td>${esc(r.replacementWorkplace||r.workplace||'-')}</td>
-        <td>${esc(per)}</td>
-        <td>${esc(r.employee)}</td>
-        <td>${esc(r.status||'Ativo')}</td>
-      </tr>`;
-    }).join('');
-  } else {
-    thead = '<tr><th>Matrícula</th><th>Servidor / Vínculo</th><th>Cargo</th><th>Motivo</th><th>Período</th><th>Lotação / Local</th><th>Substituto</th><th>Doc. / Situação</th></tr>';
-    tbody = list.map(r => {
-      const repText = isNoReplacementRecord(r) ? 'Não pode ter substituto' : (r.replacement || '—');
-      const repUnit = r.replacementWorkplace && r.replacementWorkplace !== r.workplace ? `<br><small>Unid.: ${esc(r.replacementWorkplace)}</small>` : '';
-      return `<tr>
-        <td>${esc(r.registration||'-')}</td>
-        <td><b>${esc(r.employee)}</b><br><small>${esc(r.employeeBond||'-')}</small></td>
-        <td>${esc(r.position)}</td>
-        <td>${esc(r.reason)}</td>
-        <td>${r.start?fmt(r.start):'-'} a ${r.end?fmt(r.end):'-'}</td>
-        <td>${esc(r.department||'-')}<br><small>${esc(r.workplace||'-')}</small></td>
-        <td>${esc(repText)}<br><small>${esc(r.bond||'')}</small>${repUnit}</td>
-        <td>${esc(r.document||'Pendente')}<br><b>${esc(r.status||'Ativo')}</b></td>
-      </tr>`;
-    }).join('');
-  }
-  const body = `
-    <p class="meta">Grupo: <b>${esc(scopeLabel)}</b> · Recorte: <b>${esc(viewLabel)}</b> · Emitido em ${new Date().toLocaleString('pt-BR')} · Total: ${list.length}</p>
-    <table><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
-  printHtmlSafe(pdfShell(body, pdfConfig.title || ''));
-}
-
-function generateExecutiveSummaryPdf(){
-  const scoped = getDashboardRecords();
-  const active = scoped.filter(r => r.status !== 'Encerrado');
-  const covered = scoped.filter(r => getReplacementState(r) === 'covered').length;
-  const available = scoped.filter(r => getReplacementState(r) === 'available').length;
-  const rate = (covered + available) ? Math.round((covered / (covered + available)) * 100) : 0;
-  const risk = active.filter(r => { const n = deadline(r); return n !== null && n <= 30; })
-    .sort((a,b) => deadline(a) - deadline(b));
-  const noDoc = scoped.filter(r => !r.document?.trim()).length;
-  const conflicts = getAllActiveConflicts(scoped).length;
-  const tbl = items => `<table><thead><tr><th>Descrição</th><th style="width:70px;text-align:right">Qtd.</th></tr></thead><tbody>${items.length ? items.map(([k,v]) => `<tr><td>${esc(k)}</td><td style="text-align:right"><b>${v}</b></td></tr>`).join('') : '<tr><td colspan="2">Sem dados</td></tr>'}</tbody></table>`;
-
-  const body = `
-    <p class="meta">Resumo Executivo (baseado no recorte atual do Dashboard) · Emitido em ${new Date().toLocaleString('pt-BR')}</p>
-    <div class="kpi-grid">
-      <div class="kpi"><small>Total no recorte</small><b>${scoped.length}</b></div>
-      <div class="kpi"><small>Taxa de cobertura</small><b>${rate}%</b></div>
-      <div class="kpi"><small>Vagas abertas</small><b>${available}</b></div>
-      <div class="kpi"><small>Sem documento</small><b>${noDoc}</b></div>
-      <div class="kpi"><small>Conflitos subst.</small><b>${conflicts}</b></div>
-    </div>
-    <div class="cols2">
-      <div><h4>Principais motivos</h4>${tbl(countBy(scoped, r => r.reason, 8))}</div>
-      <div><h4>Distribuição por lotação</h4>${tbl(countBy(scoped, r => r.department, 8))}</div>
-    </div>
-    <h4>Prazos vencidos ou a vencer em até 30 dias (${risk.length})</h4>
-    <table><thead><tr><th>Servidor</th><th>Lotação / Unidade</th><th>Motivo</th><th>Data final</th><th>Prazo</th><th>Substituto</th></tr></thead><tbody>
-      ${risk.length ? risk.map(r => `<tr>
-        <td><b>${esc(r.employee)}</b></td>
-        <td>${esc(r.department||'-')} / ${esc(r.workplace||'-')}</td>
-        <td>${esc(r.reason)}</td>
-        <td>${fmt(r.end)}</td>
-        <td>${esc(alertInfo(r)?.label || '-')}</td>
-        <td>${esc(isNoReplacementRecord(r) ? 'Bloqueado' : (r.replacement||'Vaga aberta'))}</td>
-      </tr>`).join('') : '<tr><td colspan="6">Nenhum afastamento vencido ou com vencimento próximo.</td></tr>'}
-    </tbody></table>`;
-  printHtmlSafe(pdfShell(body, 'Resumo Simplificado'));
-}
-$('headerSummaryBtn').onclick = generateExecutiveSummaryPdf;
-$('exportSummaryPdfBtn').onclick = generateExecutiveSummaryPdf;
-
-/* =========================================================
-   14. INICIALIZAÇÃO
-   ========================================================= */
-initLists();
-loadAll();
-render();
-})();
 </script>
 </body>
 </html>
