@@ -3942,6 +3942,7 @@ getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').text
           location.reload();
           return;
         }
+        if (KEYS.every(k => cloud[k] == null) && KEYS.some(k => local[k] != null)) await upload();
       } else {
         await upload(); // primeira vez: sobe os dados atuais deste navegador
       }
