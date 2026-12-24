@@ -3862,7 +3862,7 @@ render();
 <div id="cloudBar"><span id="cloudInfo"></span><button id="cloudOut">Sair</button></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // ===== COLE AQUI o firebaseConfig do seu projeto =====
@@ -3888,7 +3888,6 @@ if (firebaseConfig.apiKey === 'COLE_AQUI') {
 } else {
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').textContent = 'Não foi possível entrar: ' + e.message; });
   const db = getFirestore(app);
 
   const readLocal = () => Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]));
