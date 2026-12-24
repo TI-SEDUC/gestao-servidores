@@ -690,6 +690,11 @@ getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').text
     origSet.call(this, k, v);
     if (this === localStorage && KEYS.includes(k)) schedule();
   };
+  const origRemove = Storage.prototype.removeItem;
+  Storage.prototype.removeItem = function(k) {
+    origRemove.call(this, k);
+    if (this === localStorage && KEYS.includes(k)) schedule();
+  };
 
   document.getElementById('cloudLogin').onclick = async () => {
     status.textContent = '';
