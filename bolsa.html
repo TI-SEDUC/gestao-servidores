@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema de Relatórios | Presença</title>
+<style>
+:root{--navy:#102b4e;--blue:#1769aa;--cyan:#25a7c7;--teal:#149987;--gold:#f2b544;--orange:#ed8950;--red:#d65b61;--bg:#f2f5fa;--ink:#1d2d40;--muted:#718096;--line:#e2e8f0;--white:#fff;--shadow:0 10px 30px #17365d0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif}header{background:linear-gradient(115deg,#102b4e,#1769aa 70%,#168f9b);color:#fff;padding:23px max(20px,calc((100vw - 1280px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;gap:14px;align-items:center}.brandmark{width:48px;height:48px;border:1px solid #ffffff66;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:23px;background:#ffffff16}.brand h1{font-size:19px;margin:0}.brand p{margin:3px 0 0;color:#d9e8f7;font-size:12px}.tag{font-size:11px;border:1px solid #ffffff55;border-radius:30px;padding:7px 12px;white-space:nowrap}
+.shell{max-width:1280px;margin:25px auto;padding:0 18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:10px;color:var(--muted);cursor:pointer;font-weight:700}.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 5px;color:var(--navy)}.sub{color:var(--muted);font-size:12px;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.field{grid-column:span 4}.field.half{grid-column:span 6}.field.third{grid-column:span 3}.field.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:12px;margin-bottom:6px;color:#42546a}input,select,textarea{width:100%;border:1px solid #d3dce7;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}input[type=file]{padding:8px;background:#f8fafc}textarea{min-height:84px;resize:vertical}.hint{font-size:11px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:750;cursor:pointer;font:inherit}.primary{background:var(--blue);color:white}.dark{background:var(--navy);color:white}.light{background:#eaf1f8;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}.btn:hover{filter:brightness(.97)}.notice{padding:12px 14px;background:#eef6fb;border-left:4px solid var(--blue);border-radius:8px;color:#3e5872;font-size:12px;margin:12px 0}.success{background:#edf8f3;border-color:var(--teal)}.warning{background:#fff8e9;border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.stat{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);padding:16px;border-radius:13px}.stat:after{content:"";position:absolute;width:5px;left:0;top:0;bottom:0;background:var(--accent,var(--blue))}.stat span{display:block;color:var(--muted);font-size:11px;font-weight:650}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:5px;letter-spacing:-.5px}.stat small{font-size:10px;color:var(--muted)}.dashgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.chartbox{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}.chartbox h3{font-size:13px;margin:0 0 14px;color:var(--navy)}.barrow{display:grid;grid-template-columns:125px 1fr 52px;gap:10px;align-items:center;margin:13px 0;font-size:11px}.track{height:12px;background:#edf1f6;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--blue),var(--cyan))}.fill.gold{background:linear-gradient(90deg,#e6a12e,#f4c45d)}.donutwrap{display:flex;align-items:center;justify-content:center;gap:20px;min-height:150px}.donut{width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--teal) var(--v),#f2b544 0);display:grid;place-items:center;position:relative}.donut:before{content:"";position:absolute;width:92px;height:92px;border-radius:50%;background:#fff}.donut b{position:relative;font-size:19px;color:var(--navy)}.key{font-size:11px;color:var(--muted);display:grid;gap:8px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.calendar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.period-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.period-card b{font-size:13px;color:var(--navy)}.period-card strong{display:block;font-size:11px;margin:3px 0 9px}.period-card p{font-size:10px;color:var(--muted);margin:4px 0}.period-card.active{border-color:var(--blue);background:#f0f7fd}.period-card .pnum{font-size:20px;font-weight:850;color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#52657a;background:#f7f9fb;font-weight:750}.empty{text-align:center;padding:28px;color:var(--muted)}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.small{font-size:11px;color:var(--muted)}
+.report{background:#fff;border:1px solid #d6dee7;border-radius:8px;padding:32px;max-width:960px;margin:0 auto;color:#202b36}.report .rtitle{text-align:center;font-size:18px;line-height:1.35;font-weight:850;color:#163c62;margin:0 0 20px}.report .meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-bottom:2px solid #1c4d77;padding-bottom:14px;margin-bottom:18px;font-size:12px}.report .meta b{color:#183f63}.report h3{font-size:13px;background:#eaf1f7;color:#173e63;padding:9px;margin:18px 0 0;text-transform:uppercase}.report .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.report .kpi{border:1px solid #d6e0e9;padding:12px;text-align:center;border-radius:7px}.report .kpi b{font-size:22px;display:block;color:#173e63}.report .kpi span{font-size:11px;color:#617285}.report table{margin-top:8px}.report th{background:#edf3f8;color:#1c4569}.report .foot{font-size:10px;color:#596879;margin-top:22px;line-height:1.55}.report .visual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.report .vbar{height:13px;background:#edf1f6;border-radius:20px;overflow:hidden;margin-top:6px}.report .vbar i{display:block;height:100%;background:var(--teal)}
+@media(max-width:850px){.report .executive-dashboard{grid-template-columns:1fr}.dashgrid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){header{padding:16px}.tag{display:none}.field,.field.half,.field.third{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.report{padding:16px}.report .meta{grid-template-columns:1fr}.report .kpis{grid-template-columns:1fr 1fr}.report .donut-panel{flex-wrap:wrap}.calendar-grid{grid-template-columns:1fr}.barrow{grid-template-columns:95px 1fr 42px}.donutwrap{flex-wrap:wrap}}
+@media print{body{background:#fff}.no-print,header,.tabs{display:none!important}.shell{margin:0;padding:0;max-width:none}.panel{display:none!important}#previewPanel{display:block!important}.card{border:0;box-shadow:none;padding:0}.report{border:0;padding:8mm;max-width:none}.report h3,.report th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Relatório executivo, marcas e calendário configurável */
+.logo-settings{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.logo-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;padding:14px;background:#f3f7fb;border:1px solid #e2eaf2;border-radius:10px}.logo-controls input[type=range]{padding:0}.logo-controls strong{color:#173e63}.logo-item{border:1px dashed #c7d4e2;border-radius:12px;padding:12px;background:#f9fbfd}.logo-preview{height:66px;display:flex;align-items:center;justify-content:center;margin:8px 0;background:#fff;border:1px solid #e7edf3;border-radius:8px}.logo-preview img{max-width:100%;max-height:58px;object-fit:contain}.report-head{display:flex;flex-direction:column;gap:12px;border-bottom:3px solid #173e63;padding-bottom:14px;margin-bottom:16px}.report-head .logo-strip{width:100%;display:flex;align-items:center;gap:18px;min-height:70px}.report-head .logo-strip.align-center{justify-content:center}.report-head .logo-strip.align-justify{justify-content:space-between}.report-head .logo-strip.align-left{justify-content:flex-start}.report-head .logo-strip.align-right{justify-content:flex-end}.report-head .brand-logo{height:var(--logo-height,62px);min-width:0;display:flex;align-items:center;justify-content:center}.report-head img{max-width:180px;max-height:var(--logo-height,62px);height:auto;width:auto;object-fit:contain}.report-head .report-heading{text-align:center;grid-column:1/-1;color:#173e63;font-weight:850;font-size:18px;line-height:1.3}.report .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.report .chart-card{border:1px solid #dce5ee;border-radius:9px;padding:12px;break-inside:avoid}.report .chart-title{font-size:11px;font-weight:800;color:#244866;margin-bottom:10px}.report .chart-row{display:grid;grid-template-columns:115px 1fr 48px;gap:7px;align-items:center;margin:9px 0;font-size:10px}.report .chart-track{height:14px;border-radius:20px;background:#edf1f5;overflow:hidden}.report .chart-fill{height:100%;border-radius:20px;background:#5B9B78}.report .chart-fill.gold{background:#E7B85C}.report .stacked{height:20px;display:flex;overflow:hidden;border-radius:20px;background:#edf1f5}.report .stacked span:first-child{background:#5B9B78}.report .stacked span:last-child{background:#E7B85C}.report .legend-line{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#52657a;margin-top:8px}.report .trend{width:100%;height:150px;display:block}.calendar-editor{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px}.period-editor{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.period-editor h3{margin:0 0 10px;color:var(--navy);font-size:14px}.period-editor label{margin-top:8px}.period-editor input{padding:8px}.calendar-photo{max-width:100%;max-height:260px;object-fit:contain;border:1px solid var(--line);border-radius:9px;background:white}
+.report .executive-dashboard{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin:13px 0}
+.report .executive-card{border:1px solid #dce5ee;border-radius:11px;padding:15px;background:linear-gradient(180deg,#fff,#fbfdff);break-inside:avoid}
+.report .executive-card h4{font-size:11px;letter-spacing:.45px;color:#244866;margin:0 0 13px}
+.report .donut-panel{display:flex;align-items:center;justify-content:center;gap:22px;min-height:200px}
+.report .report-donut{width:176px;height:176px;flex:0 0 176px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#5B9B78 0 var(--done),#E7B85C var(--done) 100%)}
+.report .report-donut:before{content:"";position:absolute;inset:22%;background:#fff;border-radius:50%}
+.report .report-donut .donut-center{position:relative;text-align:center;line-height:1.15;max-width:52%}
+.report .report-donut strong{display:block;font-size:18px;letter-spacing:-.3px;color:#173e63}
+.report .report-donut small{font-size:8px;color:#718096;text-transform:uppercase;letter-spacing:.4px}
+.report .donut-legend{display:grid;gap:13px;min-width:130px}
+.report .donut-legend .legend-item{font-size:10px;color:#52657a;display:grid;grid-template-columns:10px 1fr;gap:7px;align-items:start}
+.report .donut-legend i{width:9px;height:9px;border-radius:3px;margin-top:3px}
+.report .donut-legend b{display:block;color:#173e63;font-size:15px;line-height:1.25}
+.report .donut-legend small{font-size:9px;color:#718096}
+.report .age-metric{margin:12px 0 15px}
+.report .age-metric-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:10px;color:#52657a;margin-bottom:6px}
+.report .age-metric-head b{font-size:14px;color:#173e63}
+.report .age-track{height:12px;border-radius:20px;background:#edf1f5;overflow:hidden;display:flex}
+.report .age-track .done{background:#5B9B78;height:100%}
+.report .age-track .pending{background:#E7B85C;height:100%}
+.report .age-foot{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#718096;margin-top:5px}
+.report .executive-note{font-size:10px;color:#62758a;background:#f3f7fa;border-radius:7px;padding:9px 10px;margin-top:10px}
+.report .calendar-summary{background:#f1f6fa;padding:10px;border-radius:8px;font-size:11px;margin:10px 0}
+.report .reference-legend{display:flex;gap:7px 14px;flex-wrap:wrap;margin-top:9px;font-size:9px;color:#53677c}.report .reference-legend b{width:100%;font-size:10px;color:#244866}.report .reference-legend div{display:flex;align-items:center;gap:5px}.report .reference-legend i{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid #00000018}.report .classification-box{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;border:1px solid #dce5ee;border-radius:9px;padding:12px;margin:12px 0;break-inside:avoid}.report .classification-box>div:first-child{display:flex;flex-direction:column;gap:8px;font-size:11px;color:#244866}.report .classification-box strong{display:inline-block;align-self:flex-start;padding:7px 10px;border-radius:6px;color:#17283a;font-size:11px}.report .reference-legend div:nth-child(5) i,.report .reference-legend div:nth-child(6) i{border:1px solid #999}.report .reference-legend div:nth-child(4) i{border:1px solid #999}@media(max-width:900px){.logo-settings{grid-template-columns:repeat(2,1fr)}.calendar-editor{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.logo-settings,.calendar-editor,.report .chart-grid,.logo-controls{grid-template-columns:1fr}.report-head .logo-strip{flex-wrap:wrap}.report .chart-row{grid-template-columns:90px 1fr 42px}}
+@media print{.report-head{break-inside:avoid}.report .chart-card{break-inside:avoid}.report .chart-grid{break-inside:avoid}.report img{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Ajustes finais: cards horizontais, paleta suave e impressão em uma página */
+.report .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.report .kpi{min-width:0;padding:11px 8px;background:#f8fafc;border-color:#e1e8ef}
+.report .kpi b{font-size:clamp(17px,2vw,23px);line-height:1.15}
+.report .kpi span{font-size:10px;line-height:1.25;display:block;margin-top:4px}
+.report .executive-dashboard{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch}
+.report .report-donut{background:conic-gradient(#5B9B78 0 var(--done),#E7B85C var(--done) 100%)}
+.report .chart-fill{background:#5B9B78}
+.report .chart-fill.gold{background:#E7B85C}
+.report .stacked span:first-child,.report .age-track .done{background:#5B9B78}
+.report .stacked span:last-child,.report .age-track .pending{background:#E7B85C}
+.report .executive-card{background:linear-gradient(145deg,#ffffff,#f7fafc);border-color:#e1e8ef}
+.report h3{background:#edf3f8;border-left:3px solid #5B8FC4;border-radius:4px}
+.report .classification-box{background:#fbfcfe}
+@media(max-width:720px){
+ .report .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report .executive-dashboard{grid-template-columns:1fr}
+ .report .chart-grid{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ .report .kpis{grid-template-columns:1fr 1fr;gap:6px}
+ .report .kpi{padding:9px 5px}
+ .report .kpi b{font-size:17px}
+ .report .kpi span{font-size:9px}
+ .report .donut-panel{gap:12px}
+ .report .report-donut{width:136px;height:136px;flex:0 0 136px}
+ .report .report-donut:before{inset:22%}
+ .report .report-donut strong{font-size:14px}
+}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ html,body{width:100%!important;height:auto!important;background:#fff!important;margin:0!important;padding:0!important}
+ body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .no-print,header,.tabs{display:none!important}
+ .shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .panel{display:none!important}
+ #previewPanel{display:block!important}
+ #previewPanel>.card{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ #reportOutput{width:100%!important;margin:0!important;padding:0!important}
+ .report{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:10pt!important;line-height:1.35!important;zoom:1!important}
+ .report-head{gap:7px!important;padding-bottom:8px!important;margin-bottom:10px!important;border-bottom-width:2px!important}
+ .report-head .logo-strip{min-height:42px!important;gap:12px!important}
+ .report-head .brand-logo{height:42px!important}
+ .report-head img{max-height:42px!important;max-width:145px!important}
+ .report-head .report-heading{font-size:13pt!important;line-height:1.2!important}
+ .report .meta{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 12px!important;padding-bottom:8px!important;margin-bottom:10px!important;font-size:9pt!important}
+ .report h3{font-size:10pt!important;padding:6px 8px!important;margin:10px 0 0!important}
+ .report .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:9px 0!important}
+ .report .kpi{padding:8px!important;border-radius:5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .report .kpi b{font-size:17pt!important}
+ .report .kpi span{font-size:8.5pt!important}
+ .report .executive-dashboard{grid-template-columns:1fr!important;gap:9px!important;margin:9px 0!important}
+ .report .executive-card{padding:10px!important;border-radius:7px!important}
+ .report .executive-card h4{font-size:9pt!important;margin-bottom:8px!important}
+ .report .donut-panel{min-height:125px!important;gap:12px!important}
+ .report .report-donut{width:105px!important;height:105px!important;flex-basis:105px!important}
+ .report .report-donut:before{inset:18px!important}
+ .report .report-donut strong{font-size:16pt!important}
+ .report .donut-legend{gap:7px!important;min-width:110px!important}
+ .report .donut-legend b{font-size:11pt!important}
+ .report .donut-legend small,.report .donut-legend .legend-item{font-size:8pt!important}
+ .report .age-metric{margin:7px 0 9px!important}
+ .report .age-metric-head{font-size:9pt!important;margin-bottom:4px!important}
+ .report .age-metric-head b{font-size:11pt!important}
+ .report .age-track{height:10px!important}
+ .report .age-foot,.report .executive-note{font-size:8pt!important}
+ .report .executive-note{padding:6px!important;margin-top:7px!important}
+ .report .chart-grid{grid-template-columns:1fr!important;gap:8px!important;margin:9px 0!important}
+ .report .chart-card{padding:9px!important;border-radius:7px!important}
+ .report .chart-title{font-size:9pt!important;margin-bottom:6px!important}
+ .report .chart-row{grid-template-columns:105px minmax(0,1fr) 42px!important;gap:6px!important;margin:7px 0!important;font-size:8.5pt!important}
+ .report .chart-track{height:10px!important}
+ .report .small{font-size:8pt!important}
+ .report .classification-box{grid-template-columns:1fr!important;gap:8px!important;padding:9px!important;margin:9px 0!important}
+ .report .classification-box>div:first-child{font-size:9pt!important;gap:6px!important}
+ .report .classification-box strong{font-size:9pt!important;padding:5px 7px!important}
+ .report .reference-legend{gap:5px 10px!important;margin-top:4px!important;font-size:8pt!important}
+ .report .reference-legend b{font-size:9pt!important}
+ .report .reference-legend i{width:8px!important;height:8px!important}
+ .report>p{font-size:9pt!important;margin:7px 0!important}
+ .report .foot{font-size:7.5pt!important;line-height:1.3!important;margin-top:10px!important}
+ .report .foot br{display:initial}
+ .report .chart-card,.report .executive-card,.report .classification-box,.report .report-head,.report .kpi{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+/* Impressão A4 retrato: composição proporcional, ocupando a página sem deformar */
+.report .situational-panel{border:1px solid #d7e2ec;border-left:5px solid #5B8FC4;border-radius:10px;padding:13px 15px;margin:10px 0;background:linear-gradient(135deg,#f8fbfe,#ffffff);break-inside:avoid}
+.report .situational-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.report .situational-head>div:first-child{display:flex;flex-direction:column;gap:4px}
+.report .situational-kicker{font-size:9px;letter-spacing:1px;font-weight:800;color:#64788d}
+.report .situational-head strong{font-size:15px;color:#173e63}
+.report .situational-rate{font-size:25px;font-weight:850;color:#173e63;text-align:right;line-height:1}
+.report .situational-rate small{display:block;font-size:9px;font-weight:700;color:#6a7d90;margin-top:4px}
+.report .situational-track{height:18px;display:flex;overflow:hidden;border-radius:20px;background:#e9eef3;margin:12px 0 8px}
+.report .situational-informed{background:#5B9B78}.report .situational-missing{background:#E7B85C}
+.report .situational-legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;color:#52657a}
+.report .situational-legend span{display:flex;align-items:center;gap:5px}
+.report .situational-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.report .situational-legend .informed-dot{background:#5B9B78}.report .situational-legend .missing-dot{background:#E7B85C}
+.report .situational-panel p{font-size:10px;line-height:1.35;margin:9px 0 0;color:#40566b}
+@page{size:A4 portrait;margin:7mm}
+@media print{
+ html,body{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
+ body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ .no-print,header,.tabs{display:none!important}
+ .shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+ .panel{display:none!important}#previewPanel{display:block!important}
+ #previewPanel>.no-print{display:none!important}
+ #previewPanel>.card:not(.no-print){display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}
+ #reportOutput{display:block!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
+ .report{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:283mm!important;height:auto!important;margin:0!important;padding:2mm 1mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;zoom:1!important;font-size:8.5pt!important;line-height:1.22!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important}
+ .report-head{gap:5px!important;padding-bottom:6px!important;margin-bottom:7px!important;border-bottom-width:2px!important;break-inside:avoid!important}
+ .report-head .logo-strip{min-height:35px!important;gap:10px!important}
+ .report-head .brand-logo{height:35px!important}.report-head img{max-height:35px!important;max-width:130px!important}
+ .report-head .report-heading{font-size:11pt!important;line-height:1.15!important}
+ .report .meta{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 12px!important;padding-bottom:6px!important;margin-bottom:6px!important;font-size:8pt!important}
+ .report h3{font-size:9pt!important;padding:5px 7px!important;margin:7px 0 0!important;border-left-width:3px!important}
+ .report .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:7px 0!important}
+ .report .kpi{padding:7px 5px!important;border-radius:6px!important;break-inside:avoid!important}
+ .report .kpi b{font-size:15pt!important}.report .kpi span{font-size:7pt!important;line-height:1.15!important}
+ .report .executive-dashboard{grid-template-columns:1fr 1fr!important;gap:8px!important;margin:7px 0!important}
+ .report .executive-card{padding:8px!important;border-radius:8px!important;break-inside:avoid!important}
+ .report .executive-card h4{font-size:7.5pt!important;margin-bottom:5px!important}
+ .report .donut-panel{min-height:126px!important;gap:12px!important}
+ .report .report-donut{width:118px!important;height:118px!important;flex:0 0 118px!important}.report .report-donut:before{inset:22%!important}
+ .report .report-donut strong{font-size:10.5pt!important;letter-spacing:-.2px!important}.report .report-donut small{font-size:5.8pt!important}
+ .report .donut-legend{gap:5px!important;min-width:90px!important}.report .donut-legend b{font-size:9pt!important}
+ .report .donut-legend small,.report .donut-legend .legend-item{font-size:6.5pt!important}
+ .report .age-metric{margin:5px 0 7px!important}.report .age-metric-head{font-size:7pt!important;margin-bottom:3px!important}
+ .report .age-metric-head b{font-size:9pt!important}.report .age-track{height:8px!important}
+ .report .age-foot,.report .executive-note{font-size:6.5pt!important}.report .executive-note{padding:5px!important;margin-top:5px!important}
+ .report .chart-grid{grid-template-columns:1fr 1fr!important;gap:7px!important;margin:7px 0!important;break-inside:avoid!important}
+ .report .chart-card{padding:7px!important;border-radius:7px!important;break-inside:avoid!important}
+ .report .chart-title{font-size:7.5pt!important;margin-bottom:5px!important}
+ .report .chart-row{grid-template-columns:83px minmax(0,1fr) 35px!important;gap:4px!important;margin:5px 0!important;font-size:7pt!important}
+ .report .chart-track{height:8px!important}.report .small{font-size:6.5pt!important}
+ .report .classification-box{grid-template-columns:1fr 1.5fr!important;gap:7px!important;padding:7px!important;margin:7px 0!important;break-inside:avoid!important}
+ .report .classification-box>div:first-child{font-size:7.5pt!important;gap:5px!important}
+ .report .classification-box strong{font-size:7.5pt!important;padding:5px 6px!important}
+ .report .reference-legend{gap:3px 7px!important;margin-top:3px!important;font-size:6.5pt!important}
+ .report .reference-legend b{font-size:7pt!important}.report .reference-legend i{width:7px!important;height:7px!important}
+ .report .situational-panel{padding:8px 10px!important;margin:7px 0!important;border-radius:8px!important}
+ .report .situational-kicker{font-size:6.5pt!important}.report .situational-head strong{font-size:10pt!important}
+ .report .situational-rate{font-size:18pt!important}.report .situational-rate small{font-size:6.5pt!important}
+ .report .situational-track{height:13px!important;margin:8px 0 6px!important}
+ .report .situational-legend{font-size:7pt!important;gap:6px!important}.report .situational-legend i{width:7px!important;height:7px!important}
+ .report .situational-panel p{font-size:7pt!important;line-height:1.2!important;margin-top:6px!important}
+ .report>p{font-size:7pt!important;margin:5px 0!important;line-height:1.2!important}
+ .report .foot{font-size:6pt!important;line-height:1.15!important;margin-top:auto!important;padding-top:7px!important}
+ .report .foot br{display:initial}
+ .report img,.report .chart-card,.report .executive-card,.report .classification-box,.report .report-head,.report .kpi,.report .situational-panel{break-inside:avoid!important;page-break-inside:avoid!important}
+}
+
+/* Refinamento visual dos cards do relatório */
+.report .kpi{
+  position:relative;overflow:hidden;
+  border:1px solid #d9e4ed;
+  border-top:3px solid #2b729f;
+  border-radius:10px;
+  background:linear-gradient(155deg,#ffffff 0%,#f5f9fc 100%);
+  box-shadow:0 3px 10px rgba(24,58,88,.055);
+  padding:13px 10px;
+}
+.report .kpi:nth-child(2){border-top-color:#149987}
+.report .kpi:nth-child(3){border-top-color:#e0ad43}
+.report .kpi:nth-child(4){border-top-color:#7189b5}
+.report .kpi b{font-size:23px;letter-spacing:-.35px}
+.report .kpi span{font-size:10px;font-weight:650;letter-spacing:.12px;color:#637589}
+.report .executive-card,.report .chart-card{
+  border:1px solid #d8e3ec;
+  border-radius:11px;
+  background:linear-gradient(160deg,#fff 0%,#f8fbfd 100%);
+  box-shadow:0 3px 12px rgba(24,58,88,.045);
+}
+.report .executive-card{border-top:3px solid #2b729f}
+.report .chart-card{padding:13px}
+.report .chart-title{letter-spacing:.35px}
+.report .classification-box{background:#f8fbfd}
+.report .situational-panel{
+  border-left-width:6px;
+  background:linear-gradient(120deg,#f0f6fb 0%,#fff 78%);
+  box-shadow:0 4px 14px rgba(24,58,88,.055);
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 7mm;
+  }
+
+  .report {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: auto !important;
+    height: auto !important;
+    padding: 3mm 2mm !important;
+    font-size: 8.6pt !important;
+    line-height: 1.24 !important;
+  }
+
+  /* Espaçamento entre cabeçalho, metadados e seções */
+  .report-head {
+    margin-bottom: 4mm !important;
+    padding-bottom: 6px !important;
+  }
+
+  .report .meta {
+    margin-bottom: 4mm !important;
+    padding-bottom: 6px !important;
+  }
+
+  /* Espaço antes e depois de cada título de seção (1, 2, 3...) */
+  .report h3 {
+    margin: 4.5mm 0 2.5mm !important;
+    padding: 5px 8px !important;
+  }
+
+  /* Espaço entre os blocos internos de cada seção */
+  .report .kpis,
+  .report .executive-dashboard,
+  .report .chart-grid,
+  .report .classification-box,
+  .report .situational-panel {
+    margin-top: 0 !important;
+    margin-bottom: 3.5mm !important;
+  }
+
+  .report .kpi {
+    padding: 8px 6px !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    background: #f7fafc !important;
+  }
+
+  .report .kpi b { font-size: 16pt !important; }
+  .report .kpi span { font-size: 7.5pt !important; }
+
+  .report .executive-card,
+  .report .chart-card {
+    box-shadow: none !important;
+    background: #fbfdff !important;
+    padding: 8px !important;
+  }
+
+  .report .situational-panel {
+    padding: 9px 11px !important;
+  }
+
+  .report .foot {
+    margin-top: 5mm !important;
+    padding-top: 6px !important;
+    border-top: 1px solid #d6dee7 !important;
+    font-size: 6.2pt !important;
+    line-height: 1.25 !important;
+  }
+
+  .report .report-head,
+  .report .kpi,
+  .report .executive-card,
+  .report .chart-card,
+  .report .classification-box,
+  .report .situational-panel {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+</style></head><body>
+<header><div class="brand"><div class="brandmark">P</div><div><h1>Sistema de Relatórios · Presença</h1><p>Programa Bolsa Família na Educação | Painel de acompanhamento das condicionalidades</p></div></div><div class="tag">GESTÃO MUNICIPAL · RELATÓRIOS</div></header>
+<div class="shell"><nav class="tabs no-print"><button class="tab active" data-tab="dados">1. Painel e dados</button><button class="tab" data-tab="previewPanel">2. Relatório</button><button class="tab" data-tab="calendario">3. Calendário anual</button><button class="tab" data-tab="historico">4. Banco de relatórios</button><button class="tab" data-tab="backup">5. Backup</button></nav>
+<section class="panel active" id="dados">
+<div class="card"><div class="toolbar"><div><h2>Painel de indicadores</h2><p class="sub" style="margin:4px 0 0">Resumo visual calculado automaticamente a partir dos quantitativos informados.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" id="deltaBadge" style="color:var(--teal);border-color:#bfe5d8">Δ vs anterior: —</span><span class="tag" style="color:var(--blue);border-color:#cfe0f0">ATUALIZAÇÃO AUTOMÁTICA</span></div></div><div class="stats"><div class="stat" style="--accent:var(--blue)"><span>Público total</span><strong id="sTotal">0</strong><small>Estudantes nas duas faixas</small></div><div class="stat" style="--accent:var(--teal)"><span>Com informação registrada</span><strong id="sInfo">0</strong><small>Frequência ou infrequência</small></div><div class="stat" style="--accent:var(--gold)"><span>Sem informação</span><strong id="sSem">0</strong><small>Necessitam de verificação</small></div><div class="stat" style="--accent:var(--orange)"><span>Taxa de acompanhamento</span><strong id="sTaxa">0%</strong><small>TAFE · taxa geral</small></div></div>
+<div class="dashgrid" style="margin-top:16px"><div class="chartbox"><h3>Com informação registrada por faixa etária</h3><div class="barrow"><span>06 a 18 anos</span><div class="track"><div class="fill" id="bar6" style="width:0%"></div></div><b id="rate6">0%</b></div><div class="barrow"><span>04 a 06 anos</span><div class="track"><div class="fill gold" id="bar4" style="width:0%"></div></div><b id="rate4">0%</b></div><p class="small">As barras representam a proporção de beneficiários com informação registrada em cada faixa etária.</p></div><div class="chartbox"><h3>Com informação × sem informação</h3><div class="donutwrap"><div class="donut" id="donut" style="--v:0%"><b id="donutPct">0%</b></div><div class="key"><span><i class="dot" style="background:var(--teal)"></i>Com informação: <b id="keyInfo">0</b></span><span><i class="dot" style="background:var(--gold)"></i>Sem informação: <b id="keySem">0</b></span></div></div></div></div></div>
+<div class="card"><h2>Importar planilha de origem</h2><p class="sub">Selecione o arquivo Excel utilizado no acompanhamento. O sistema tentará localizar automaticamente as abas e os dados do município.</p><div class="grid"><div class="field"><label>Arquivo (.xlsx / .xls / .csv)</label><input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv"></div><div class="field"><label>Período de acompanhamento</label><select id="csvPeriodo"></select><div class="hint">Sincronizado com o período do relatório.</div></div><div class="field" style="display:flex;align-items:end"><button class="btn light" id="loadXlsx">Ler planilha e preencher dados</button></div></div><div class="notice" id="importStatus">Você também pode preencher os campos manualmente. A importação mantém a lógica da planilha original.</div></div>
+<div class="card"><h2>Identificação do relatório</h2><p class="sub">Selecione o ano e um dos cinco períodos de acompanhamento. O código é montado automaticamente.</p><div class="grid"><div class="field half"><label>Município</label><input id="municipio" value="Pombal" list="municipiosList"><datalist id="municipiosList"></datalist></div><div class="field half"><label>Estado</label><input id="estado" value="Paraíba"></div><div class="field third"><label>Ano de referência</label><select id="ano"></select><div class="hint">Ex.: 2026 = P26; 2027 = P27.</div></div><div class="field third"><label>Período de acompanhamento</label><select id="periodoNumero"></select><div class="hint">Cinco períodos disponíveis por ano.</div></div><div class="field third"><label>Código do período</label><input id="periodoCodigo" readonly value="P26.5"></div><div class="field third"><label>Data de referência</label><input id="dataRef" type="date" value="2026-12-14"></div></div><div class="notice success" id="periodHint">P26.5 · Outubro e Novembro de 2026</div></div>
+<div class="card"><h2>Identidade visual do relatório</h2><p class="sub">Insira até quatro logomarcas. Elas serão exibidas no cabeçalho do relatório e na impressão/PDF.</p><div class="logo-settings"><div class="logo-item"><label>Prefeitura Municipal</label><input type="file" id="logo1" accept="image/*"><div class="logo-preview" id="logoPreview1"><span class="small">Sem logomarca</span></div><button type="button" class="btn light" onclick="clearLogo(1)">Remover</button></div><div class="logo-item"><label>Secretaria de Educação</label><input type="file" id="logo2" accept="image/*"><div class="logo-preview" id="logoPreview2"><span class="small">Sem logomarca</span></div><button type="button" class="btn light" onclick="clearLogo(2)">Remover</button></div><div class="logo-item"><label>Programa Bolsa Família</label><input type="file" id="logo3" accept="image/*"><div class="logo-preview" id="logoPreview3"><span class="small">Sem logomarca</span></div><button type="button" class="btn light" onclick="clearLogo(3)">Remover</button></div><div class="logo-item"><label>Sistema Presença</label><input type="file" id="logo4" accept="image/*"><div class="logo-preview" id="logoPreview4"><span class="small">Sem logomarca</span></div><button type="button" class="btn light" onclick="clearLogo(4)">Remover</button></div></div><div class="logo-controls">
+<div class="field"><label for="logoHeight">Altura padrão das logomarcas: <strong id="logoHeightValue">62 px</strong></label><input id="logoHeight" type="range" min="24" max="120" step="2" value="62"></div>
+<div class="field"><label for="logoAlign">Alinhamento das logomarcas no cabeçalho</label><select id="logoAlign"><option value="center">Centralizar</option><option value="justify">Justificar / distribuir</option><option value="left">Alinhar à esquerda</option><option value="right">Alinhar à direita</option></select></div>
+</div><div class="hint">A altura escolhida será aplicada igualmente às logomarcas, preservando a proporção original. As configurações ficam salvas neste navegador e entram no backup.</div></div><div class="card"><h2>Dados quantitativos</h2><p class="sub">Informe os totais e os beneficiários sem informação. O sistema calcula os acompanhados, percentuais e indicadores do painel.</p><div class="grid"><div class="field half"><label>Total de estudantes · 06 a 18 anos incompletos</label><input id="total6" type="number" min="0" value="3130"></div><div class="field half"><label>Sem informação · 06 a 18 anos incompletos</label><input id="sem6" type="number" min="0" value="1246"></div><div class="field half"><label>Total de estudantes · 04 a 06 anos incompletos</label><input id="total4" type="number" min="0" value="452"></div><div class="field half"><label>Sem informação · 04 a 06 anos incompletos</label><input id="sem4" type="number" min="0" value="205"></div><div class="field full"><label>Observações complementares (opcional)</label><textarea id="observacoes" placeholder="Registre informações adicionais relevantes para este acompanhamento."></textarea></div></div><div class="notice warning">A planilha de origem identificada no sistema apresenta bases rotuladas como ABRIL e MAIO, enquanto o relatório municipal pode corresponder a outro período. Confira a competência dos números antes de gerar o relatório. Listas nominais não são presumidas quando as fórmulas da planilha não retornam resultados.</div></div>
+<div class="card"><div class="actions"><button class="btn primary" id="generate">Gerar relatório e salvar no banco</button><button class="btn dark" id="saveDraftJson" type="button">Salvar dados</button><button class="btn light" id="clearForm">Limpar formulário</button></div></div>
+</section>
+<section class="panel" id="previewPanel"><div class="card no-print"><div class="toolbar"><div><h2>Visualização do relatório</h2><p class="sub" style="margin:4px 0 0">Relatório gerencial com indicadores, gráficos e legenda de classificação da TAFE.</p></div><div class="actions"><button class="btn light" id="editCurrent">Voltar para edição</button><button class="btn primary" id="print">Imprimir / Salvar PDF</button></div></div></div><div class="card"><div class="report" id="reportOutput"><div class="empty">Preencha os dados e selecione “Gerar relatório”.</div></div></div></section>
+<section class="panel" id="calendario"><div class="card"><div class="toolbar"><div><h2>Calendário anual de acompanhamento</h2><p class="sub" style="margin:4px 0 0">Importe uma imagem para leitura assistida ou cadastre as datas manualmente.</p></div><div class="field" style="max-width:180px"><label>Ano do calendário</label><select id="calendarYear"></select></div></div>
+<div class="grid"><div class="field half"><label>Imagem/foto do calendário oficial</label><input type="file" id="calendarImage" accept="image/*"><div class="hint">O OCR tentará reconhecer textos e datas. Revise tudo antes de salvar.</div></div><div class="field half" style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="btn light" id="readCalendarImage">Ler imagem (OCR)</button><button class="btn light" id="clearCalendarImage">Remover imagem</button></div></div><div id="calendarImageArea" style="margin-top:10px"></div><textarea id="ocrText" rows="4" placeholder="O texto reconhecido aparecerá aqui para conferência e cópia das datas."></textarea><div class="actions"><button class="btn primary" id="applyOcrDates">Tentar preencher datas reconhecidas</button></div><div class="notice warning" id="ocrStatus">A leitura automática depende do carregamento da biblioteca OCR e da qualidade da imagem. Sempre confira as datas reconhecidas.</div></div>
+<div class="card"><h2>Cadastro dos cinco períodos</h2><p class="sub">Defina a data inicial e final de cada período e os marcos operacionais. Para 2026, os prazos de entrega, abertura e encerramento seguem o calendário enviado; as datas iniciais/finais dos meses são editáveis.</p><div class="calendar-editor" id="calendarEditor"></div><div class="actions" style="margin-top:16px"><button class="btn primary" id="saveCalendar">Salvar calendário do ano</button><button class="btn light" id="resetCalendar">Restaurar calendário-base de 2026</button></div><div class="notice success" id="calendarSaveStatus">Cada ano mantém seu próprio calendário. Não são copiadas datas automaticamente para anos futuros.</div></div>
+<div class="card"><h2>Visão anual</h2><div class="calendar-grid" id="calendarCards"></div><div style="overflow:auto;margin-top:16px"><table><thead><tr><th>Período</th><th>Início</th><th>Término</th><th>Entrega arquivo MDS ao MEC</th><th>Início transferências/formulários</th><th>Abertura registro frequência</th><th>Encerramento Sistema Presença</th></tr></thead><tbody id="calendarTable"></tbody></table></div></div></section>
+<section class="panel" id="historico"><div class="card"><div class="toolbar"><div><h2>Banco de relatórios gerados</h2><p class="sub" style="margin:4px 0 0">Armazenamento local neste navegador e dispositivo.</p></div><input id="searchHistory" style="max-width:280px" placeholder="Pesquisar município ou período"></div><div style="overflow:auto"><table><thead><tr><th>Município</th><th>Período</th><th>Data de referência</th><th>Taxa</th><th>Gerado em</th><th>Ações</th></tr></thead><tbody id="historyBody"></tbody></table></div><div class="small" id="historyCount" style="margin-top:12px"></div></div></section>
+<section class="panel" id="backup"><div class="card"><h2>Backup e restauração</h2><p class="sub">Exporte os relatórios armazenados para JSON e restaure-os neste ou em outro computador.</p><div class="actions"><button class="btn primary" id="exportBackup">Exportar banco de relatórios (.json)</button><label class="btn light" for="backupFile" style="cursor:pointer">Importar backup (.json)</label><input type="file" id="backupFile" accept=".json" hidden><button class="btn danger" id="resetAllData" type="button">Resetar todos os dados</button></div><div class="notice warning">O armazenamento local não sincroniza entre computadores ou navegadores. Faça backups periódicos. Para uso simultâneo por vários usuários, será necessário conectar o sistema a um banco de dados centralizado.</div>
+<div class="notice" id="backupPreview" style="display:none"></div></div></section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>
+const $=id=>document.getElementById(id),fields=['municipio','estado','periodoCodigo','dataRef','total6','sem6','total4','sem4','observacoes'];let currentId=null,municipios=[];
+
+function getSettings(){try{let d=JSON.parse(localStorage.getItem('presenca_settings')||'{}');return{logos:Array.isArray(d.logos)?d.logos:[],calendars:(d.calendars&&typeof d.calendars==='object')?d.calendars:{},logoHeight:Number(d.logoHeight)||62,logoAlign:d.logoAlign||'center',draft:(d.draft&&typeof d.draft==='object')?d.draft:null}}catch(e){return{logos:[],calendars:{},logoHeight:62,logoAlign:'center',draft:null}}}
+function saveSettings(o){localStorage.setItem('presenca_settings',JSON.stringify(o))}
+function applyLogoSettings(){let st=getSettings(),h=Math.max(24,Math.min(120,Number(st.logoHeight)||62)),a=st.logoAlign||'center';if($('logoHeight')){$('logoHeight').value=h;$('logoHeightValue').textContent=h+' px'}if($('logoAlign'))$('logoAlign').value=a;document.querySelectorAll('.logo-preview img').forEach(img=>{img.style.maxHeight=h+'px';img.style.maxWidth='180px'})}
+function clearLogo(n){let st=getSettings();st.logos[n-1]='';saveSettings(st);$('logoPreview'+n).innerHTML='<span class="small">Sem logomarca</span>';if($('logo'+n))$('logo'+n).value='';applyLogoSettings()}
+function loadLogos(){let st=getSettings();for(let i=1;i<=4;i++){let src=st.logos[i-1];if(src)$('logoPreview'+i).innerHTML=`<img src="${src}" alt="Prévia da logomarca">`;}applyLogoSettings()}
+for(let i=1;i<=4;i++)$('logo'+i).addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Selecione uma imagem.');return}let data=await fileDataURL(f),st=getSettings();st.logos[i-1]=data;saveSettings(st);$('logoPreview'+i).innerHTML=`<img src="${data}" alt="Prévia da logomarca">`;applyLogoSettings()});
+$('logoHeight').addEventListener('input',e=>{let st=getSettings();st.logoHeight=Number(e.target.value);saveSettings(st);applyLogoSettings()});
+$('logoAlign').addEventListener('change',e=>{let st=getSettings();st.logoAlign=e.target.value;saveSettings(st)});
+function fileDataURL(file){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+const monthPairs=['Fevereiro e Março','Abril e Maio','Junho e Julho','Agosto e Setembro','Outubro e Novembro'];
+function baseCalendar(year){let arr=[];for(let i=0;i<5;i++){let sm=[2,4,6,8,10][i],em=sm+1;let start=`${year}-${String(sm).padStart(2,'0')}-01`,end=new Date(year,em,0).toISOString().slice(0,10);arr.push({name:monthPairs[i],start,end,delivery:'',transfer:'',opening:'',closing:''})}if(year===2026){let dates=[['2026-03-11','2026-03-16','2026-03-31','2026-04-23'],['2026-05-06','2026-05-18','2026-05-29','2026-06-25'],['2026-07-08','2026-07-15','2026-07-31','2026-08-27'],['2026-09-08','2026-09-14','2026-09-30','2026-10-29'],['2026-11-09','2026-11-16','2026-11-30','2026-12-18']];arr.forEach((x,i)=>[x.delivery,x.transfer,x.opening,x.closing]=dates[i])}return arr}
+function getCalendar(y){let st=getSettings();return st.calendars[y]||baseCalendar(y)}
+function renderCalendar(){let y=Number($('calendarYear').value||2026),data=getCalendar(y);$('calendarEditor').innerHTML=data.map((d,i)=>`<div class="period-editor"><h3>P${String(y).slice(-2)}.${i+1} · ${monthPairs[i]}</h3><label>Data inicial</label><input type="date" data-cal="start" data-i="${i}" value="${d.start||''}"><label>Data final / término</label><input type="date" data-cal="end" data-i="${i}" value="${d.end||''}"><label>Entrega arquivo MDS → MEC</label><input type="date" data-cal="delivery" data-i="${i}" value="${d.delivery||''}"><label>Início transferências/formulários</label><input type="date" data-cal="transfer" data-i="${i}" value="${d.transfer||''}"><label>Abertura registro frequência</label><input type="date" data-cal="opening" data-i="${i}" value="${d.opening||''}"><label>Encerramento Sistema Presença</label><input type="date" data-cal="closing" data-i="${i}" value="${d.closing||''}"></div>`).join('');$('calendarCards').innerHTML=data.map((d,i)=>`<div class="period-card"><span class="pnum">P${String(y).slice(-2)}.${i+1}</span><b>${d.name}</b><p>Início: ${dateBR(d.start)}</p><strong>Término: ${dateBR(d.end)}</strong><p>Encerramento Presença: ${dateBR(d.closing)}</p></div>`).join('');$('calendarTable').innerHTML=data.map((d,i)=>`<tr><td><b>P${String(y).slice(-2)}.${i+1}</b> · ${d.name}</td><td>${dateBR(d.start)}</td><td>${dateBR(d.end)}</td><td>${dateBR(d.delivery)}</td><td>${dateBR(d.transfer)}</td><td>${dateBR(d.opening)}</td><td>${dateBR(d.closing)}</td></tr>`).join('')}
+function initCalendar(){let sel=$('calendarYear');for(let y=2024;y<=2040;y++){let o=document.createElement('option');o.value=y;o.textContent=y;sel.appendChild(o)}sel.value='2026';sel.onchange=renderCalendar;renderCalendar()}
+$('saveCalendar').onclick=()=>{let y=Number($('calendarYear').value),data=getCalendar(y);document.querySelectorAll('[data-cal]').forEach(el=>data[Number(el.dataset.i)][el.dataset.cal]=el.value);for(let i=0;i<5;i++){if(data[i].start&&data[i].end&&data[i].end<data[i].start){alert(`A data final do período ${i+1} é anterior à data inicial.`);return}}let st=getSettings();st.calendars[y]=data;saveSettings(st);renderCalendar();$('calendarSaveStatus').textContent=`Calendário de ${y} salvo com sucesso neste navegador.`};
+$('resetCalendar').onclick=()=>{if(confirm('Restaurar os períodos-base de 2026?')){$('calendarYear').value='2026';let st=getSettings();st.calendars[2026]=baseCalendar(2026);saveSettings(st);renderCalendar()}};
+let calendarImageData='';$('calendarImage').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;calendarImageData=await fileDataURL(f);$('calendarImageArea').innerHTML=`<img class="calendar-photo" src="${calendarImageData}" alt="Imagem do calendário carregada">`});$('clearCalendarImage').onclick=()=>{$('calendarImage').value='';calendarImageData='';$('calendarImageArea').innerHTML='';$('ocrText').value=''};
+$('readCalendarImage').onclick=async()=>{let f=$('calendarImage').files[0];if(!f){alert('Selecione uma imagem do calendário.');return}$('ocrStatus').textContent='Lendo imagem... aguarde.';try{if(!window.Tesseract){await new Promise((resolve,reject)=>{let sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}let result=await Tesseract.recognize(f,'por+eng',{logger:m=>{if(m.status)$('ocrStatus').textContent=`OCR: ${m.status} ${m.progress?Math.round(m.progress*100)+'%':''}`}});$('ocrText').value=result.data.text||'';$('ocrStatus').textContent='Leitura concluída. Confira o texto reconhecido e corrija possíveis erros antes de aplicar.'}catch(err){$('ocrStatus').textContent='Não foi possível executar o OCR. Verifique a conexão com a internet ou preencha o calendário manualmente.'}};
+$('applyOcrDates').onclick=()=>{let text=$('ocrText').value,y=Number($('calendarYear').value),data=getCalendar(y),count=0;let lines=text.split(/\r?\n/);lines.forEach(line=>{let m=line.match(/P\s*\d{2}\s*[.]\s*([1-5])/i);if(!m)return;let i=Number(m[1])-1,dates=[...line.matchAll(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\b/g)].map(x=>`${x[3]}-${x[2].padStart(2,'0')}-${x[1].padStart(2,'0')}`);if(dates.length>=4){[data[i].delivery,data[i].transfer,data[i].opening,data[i].closing]=dates.slice(0,4);count+=4}});if(!count){$('ocrStatus').textContent='O OCR não identificou linhas completas com código P26.1–P26.5 e quatro datas na mesma linha. O texto continua disponível para conferência; preencha os campos manualmente.';return}let st=getSettings();st.calendars[y]=data;saveSettings(st);renderCalendar();$('ocrStatus').textContent=`${count} data(s) sugerida(s) a partir das linhas identificadas por período. As datas iniciais e finais permanecem editáveis e devem ser conferidas.`};
+const periodNames=['Fevereiro e Março','Abril e Maio','Junho e Julho','Agosto e Setembro','Outubro e Novembro'];
+function syncCsvPeriodoOptions(){
+  let p=$('periodoNumero'),cp=$('csvPeriodo');
+  if(!p||!cp) return;
+  cp.innerHTML=p.innerHTML;
+  cp.value=p.value;
+}
+function setupPeriods(){let y=$('ano');for(let n=2024;n<=2040;n++){let o=document.createElement('option');o.value=n;o.textContent=n;y.appendChild(o)}y.value='2026';let p=$('periodoNumero');periodNames.forEach((name,i)=>{let o=document.createElement('option');o.value=i+1;o.textContent=`P${String(2026).slice(-2)}.${i+1} · ${name}`;p.appendChild(o)});p.value='5';syncCsvPeriodoOptions();updatePeriod()}
+function updatePeriod(){let year=Number($('ano').value),n=Number($('periodoNumero').value),code=`P${String(year).slice(-2)}.${n}`,name=periodNames[n-1];$('periodoCodigo').value=code;$('periodHint').textContent=`${code} · ${name} de ${year}`;[...$('periodoNumero').options].forEach((o,i)=>o.textContent=`P${String(year).slice(-2)}.${i+1} · ${periodNames[i]}`);syncCsvPeriodoOptions()}
+$('ano').addEventListener('change',updatePeriod);$('periodoNumero').addEventListener('change',updatePeriod);if($('csvPeriodo'))$('csvPeriodo').addEventListener('change',e=>{$('periodoNumero').value=e.target.value;updatePeriod()});setupPeriods();
+const num=id=>Math.max(0,Number($(id).value)||0),fmt=n=>Number(n||0).toLocaleString('pt-BR'),pct=n=>(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+function calc(){let t6=num('total6'),rawS6=num('sem6'),s6=Math.min(rawS6,t6),t4=num('total4'),rawS4=num('sem4'),s4=Math.min(rawS4,t4),total=t6+t4,sem=s6+s4,info=total-sem,taxa=total?info/total:0,info6=t6-s6,info4=t4-s4,rate6=t6?info6/t6:0,rate4=t4?info4/t4:0;
+if($('sem6'))$('sem6').style.borderColor=rawS6>t6?'var(--red)':'';
+if($('sem4'))$('sem4').style.borderColor=rawS4>t4?'var(--red)':'';$('sTotal').textContent=fmt(total);$('sInfo').textContent=fmt(info);$('sSem').textContent=fmt(sem);$('sTaxa').textContent=pct(taxa);$('bar6').style.width=(rate6*100)+'%';$('bar4').style.width=(rate4*100)+'%';$('rate6').textContent=pct(rate6);$('rate4').textContent=pct(rate4);$('donut').style.setProperty('--v',(taxa*100)+'%');$('donutPct').textContent=pct(taxa);$('keyInfo').textContent=fmt(info);$('keySem').textContent=fmt(sem);
+if($('deltaBadge')){
+  let mun=($('municipio')?$('municipio').value.trim().toLowerCase():'');
+  let curPer=($('periodoCodigo')?$('periodoCodigo').value:'');
+  let hist=(typeof getDB==='function'?getDB():[]).filter(r=>String(r.municipio||'').trim().toLowerCase()===mun && r.periodo!==curPer);
+  if(hist.length && total>0){
+    let prev=hist[0], prevTaxa=Number(prev.taxa||0), diff=(taxa-prevTaxa)*100;
+    let sign=diff>0?'+':'';
+    $('deltaBadge').textContent=`Δ vs ${prev.periodo}: ${sign}${diff.toFixed(2).replace('.',',')} p.p.`;
+    $('deltaBadge').style.color=diff>=0?'var(--teal)':'var(--red)';
+  } else {
+    $('deltaBadge').textContent='Δ vs anterior: —';
+    $('deltaBadge').style.color='var(--muted)';
+  }
+}
+return{t6,s6,t4,s4,total,sem,info,taxa,info6,info4,rate6,rate4}}
+['total6','sem6','total4','sem4'].forEach(id=>$(id).addEventListener('input',calc));
+function readForm(){let c=calc();return{id:currentId||crypto.randomUUID(),municipio:$('municipio').value.trim(),estado:$('estado').value.trim(),periodo:$('periodoCodigo').value,ano:Number($('ano').value),periodoNumero:Number($('periodoNumero').value),dataRef:$('dataRef').value,total6:c.t6,sem6:c.s6,total4:c.t4,sem4:c.s4,observacoes:$('observacoes').value,createdAt:new Date().toISOString(),...c}}
+function dateBR(v){if(!v)return'Não informada';let d=new Date(v+'T12:00:00');return isNaN(d)?'Não informada':d.toLocaleDateString('pt-BR')}
+function buildReport(d){
+ let t6=Number(d.t6??d.total6??0),s6=Math.min(Number(d.s6??d.sem6??0),t6),t4=Number(d.t4??d.total4??0),s4=Math.min(Number(d.s4??d.sem4??0),t4),info6=t6-s6,info4=t4-s4,total=t6+t4,sem=s6+s4,info=total-sem;
+ d={...d,t6,s6,t4,s4,info6,info4,total,sem,info};
+ let taxa=total?info/total:0,level=taxa>.98?'Acima de 98%':taxa>=.94?'Na meta ou acima da Paraíba (≥ 94%)':taxa>=.90?'Abaixo da meta da Paraíba (90% a 93,9%)':taxa>=.80?'Abaixo de 90% (80% a 89,9%)':'Situação crítica, abaixo de 80%',r6=t6?info6/t6:0,r4=t4?info4/t4:0,p6=t6?s6/t6:0,p4=t4?s4/t4:0;
+ let st=getSettings(),logos=st.logos||[],logoHeight=Math.max(24,Math.min(120,Number(st.logoHeight)||62)),align=st.logoAlign||'center';
+ let logoHtml=logos.map((src,i)=>src?`<div class="brand-logo"><img src="${src}" alt="Logomarca institucional ${i+1}"></div>`:'').filter(Boolean).join('');
+ let statusColor=taxa>.98?'#5B8FC4':taxa>=.94?'#5B9B78':taxa>=.90?'#E7B85C':taxa>=.80?'#D66F68':'#8873A8';
+ let legend=`<div class="reference-legend"><b>Legenda de classificação da TAFE</b><div><i style="background:#5B8FC4"></i> Acima de 98%</div><div><i style="background:#5B9B78"></i> Na meta ou acima (≥ 94%)</div><div><i style="background:#E7B85C"></i> Abaixo da meta (90% a 93,9%)</div><div><i style="background:#D66F68"></i> Abaixo de 90% (80% a 89,9%)</div><div><i style="background:#8873A8"></i> Situação crítica (&lt; 80%)</div></div>`;
+ return `<div class="report-head" style="--logo-height:${logoHeight}px"><div class="logo-strip align-${align}">${logoHtml}</div><div class="report-heading">PROGRAMA BOLSA FAMÍLIA NA EDUCAÇÃO<br>RELATÓRIO GERENCIAL DE ACOMPANHAMENTO DAS CONDICIONALIDADES</div></div>
+ <div class="meta"><div><b>Município/Estado:</b><br>${esc(d.municipio)} / ${esc(d.estado)}</div><div><b>Período:</b><br>${esc(d.periodo)}${periodNames[(d.periodoNumero||Number(String(d.periodo||'').split('.')[1])||0)-1]?' · '+periodNames[(d.periodoNumero||Number(String(d.periodo||'').split('.')[1])||0)-1]:''}</div><div><b>Data de referência:</b><br>${dateBR(d.dataRef)}</div><div><b>Fonte:</b><br>Sistema Presença – relatório “Posição Geral”</div></div>
+ <h3>1. Painel executivo de indicadores</h3><div class="kpis"><div class="kpi"><b>${fmt(d.total)}</b><span>Público total de estudantes</span></div><div class="kpi"><b>${fmt(d.info)}</b><span>Acompanhados · com informação</span></div><div class="kpi"><b>${fmt(d.sem)}</b><span>Não acompanhados · sem informação</span></div><div class="kpi"><b>${pct(taxa)}</b><span>Taxa de acompanhamento (TAFE)</span></div></div>
+ <div class="executive-dashboard">
+  <div class="executive-card"><h4>ACOMPANHADOS × NÃO ACOMPANHADOS</h4><div class="donut-panel"><div class="report-donut" style="--done:${Math.max(0,Math.min(100,taxa*100))}%"><div class="donut-center"><strong>${pct(taxa)}</strong><small>TAFE geral</small></div></div><div class="donut-legend"><div class="legend-item"><i style="background:#5B9B78"></i><div>Acompanhados<b>${fmt(d.info)}</b><small>${pct(taxa)} do público</small></div></div><div class="legend-item"><i style="background:#E7B85C"></i><div>Não acompanhados<b>${fmt(d.sem)}</b><small>${pct(d.total?d.sem/d.total:0)} do público</small></div></div></div></div></div>
+  <div class="executive-card"><h4>TAFE POR FAIXA ETÁRIA</h4><div class="age-metric"><div class="age-metric-head"><span>06 a 18 anos incompletos</span><b>${pct(r6)}</b></div><div class="age-track"><span class="done" style="width:${Math.min(100,r6*100)}%"></span><span class="pending" style="width:${Math.max(0,100-r6*100)}%"></span></div><div class="age-foot"><span>${fmt(d.info6)} acompanhados</span><span>${fmt(d.s6)} sem informação</span></div></div><div class="age-metric"><div class="age-metric-head"><span>04 a 06 anos incompletos</span><b>${pct(r4)}</b></div><div class="age-track"><span class="done" style="width:${Math.min(100,r4*100)}%"></span><span class="pending" style="width:${Math.max(0,100-r4*100)}%"></span></div><div class="age-foot"><span>${fmt(d.info4)} acompanhados</span><span>${fmt(d.s4)} sem informação</span></div></div><div class="executive-note">Verde representa estudantes acompanhados; amarelo representa estudantes sem informação registrada.</div></div>
+ </div>
+ <h3>2. Gráficos de acompanhamento por faixa etária</h3><div class="chart-grid"><div class="chart-card"><div class="chart-title">06 A 18 ANOS INCOMPLETOS · DISTRIBUIÇÃO</div><div class="chart-row"><span>Com informação</span><div class="chart-track"><div class="chart-fill" style="width:${Math.min(100,r6*100)}%"></div></div><b>${fmt(d.info6)}</b></div><div class="chart-row"><span>Sem informação</span><div class="chart-track"><div class="chart-fill gold" style="width:${Math.min(100,p6*100)}%"></div></div><b>${fmt(d.s6)}</b></div><div class="small">Total da faixa: ${fmt(d.t6)} estudantes · acompanhamento de ${pct(r6)}.</div></div>
+ <div class="chart-card"><div class="chart-title">04 A 06 ANOS INCOMPLETOS · DISTRIBUIÇÃO</div><div class="chart-row"><span>Com informação</span><div class="chart-track"><div class="chart-fill" style="width:${Math.min(100,r4*100)}%"></div></div><b>${fmt(d.info4)}</b></div><div class="chart-row"><span>Sem informação</span><div class="chart-track"><div class="chart-fill gold" style="width:${Math.min(100,p4*100)}%"></div></div><b>${fmt(d.s4)}</b></div><div class="small">Total da faixa: ${fmt(d.t4)} estudantes · acompanhamento de ${pct(r4)}.</div></div></div>
+ <div class="classification-box"><div><b>Classificação atual da taxa de acompanhamento</b><strong style="background:${statusColor}">${level}</strong></div>${legend}</div>
+ <h3>3. Análise situacional</h3><div class="situational-panel"><div class="situational-head"><div><span class="situational-kicker">SÍNTESE DO CENÁRIO</span><strong>${level}</strong></div><div class="situational-rate">${pct(taxa)}<small>TAFE geral</small></div></div><div class="situational-track" role="img" aria-label="${pct(taxa)} dos estudantes com informação registrada e ${pct(d.total?d.sem/d.total:0)} sem informação"><span class="situational-informed" style="width:${Math.max(0,Math.min(100,taxa*100))}%"></span><span class="situational-missing" style="width:${Math.max(0,Math.min(100,(d.total?d.sem/d.total:0)*100))}%"></span></div><div class="situational-legend"><span><i class="informed-dot"></i><b>${fmt(d.info)}</b> com informação (${pct(taxa)})</span><span><i class="missing-dot"></i><b>${fmt(d.sem)}</b> sem informação (${pct(d.total?d.sem/d.total:0)})</span></div><p>${fmt(d.info)} de ${fmt(d.total)} estudantes possuem informação registrada no período. ${fmt(d.sem)} permanecem sem informação e demandam verificação pela gestão municipal.</p></div>
+ ${d.observacoes?`<h3>4. Observações e encaminhamentos</h3><p style="font-size:12px;white-space:pre-wrap">${esc(d.observacoes)}</p>`:''}
+ <div class="foot"><b>Fonte:</b> Sicon - Sistema de Condicionalidades - Decon/Senarc/MC, integração com o Sistema Presença - Sistema de Acompanhamento da Frequência Escolar do PBF/Ministério da Educação.<br><br><b>Notas:</b><br>(1) Total de crianças, adolescentes e jovens de 04 a 18 anos incompletos, integrantes de famílias beneficiárias do Programa Bolsa Família.<br>(2) Beneficiários com informação registrada no Sistema Presença.<br>(3) Estudantes sem informação registrada no Sistema Presença. Grupo composto por alunos na situação “ENI - Escola Não Identificada”, “SVE - Sem Vínculo Escolar” sem registro, “ESI - Escola Sem INEP” e “Aluno Ativo” sem informação registrada pela instituição de ensino em que está matriculado.<br><br><i>Relatório gerado em ${new Date().toLocaleString('pt-BR')}.</i></div>`
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function getDB(){try{return JSON.parse(localStorage.getItem('presenca_reports')||'[]')}catch(e){return[]}}function setDB(a){localStorage.setItem('presenca_reports',JSON.stringify(a))}
+function saveReport(){let d=readForm();if(!d.municipio||!d.periodo){alert('Informe o município e o período de acompanhamento.');return}let db=getDB(),idx=db.findIndex(x=>x.id===d.id);if(idx>=0){d.createdAt=db[idx].createdAt;d.updatedAt=new Date().toISOString();db[idx]=d}else db.unshift(d);setDB(db);currentId=d.id;$('reportOutput').innerHTML=buildReport(d);showTab('previewPanel');renderHistory()}
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='historico')renderHistory()}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));$('generate').onclick=saveReport;
+$('saveDraftJson').onclick=()=>{
+  let payload=buildBackupPayload();
+  let mun=($('municipio').value.trim()||'dados').toLowerCase().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+  let per=($('periodoCodigo').value||'').trim()||'sem-periodo';
+  downloadJsonBackup(payload,`dados-presenca-${mun}-${per}.json`);
+  if($('importStatus')){
+    $('importStatus').textContent='Dados salvos no navegador e exportados para arquivo .json (incluindo formulário, calendário, logomarcas e banco de relatórios).';
+    $('importStatus').className='notice success';
+  }
+};$('print').onclick=()=>window.print();$('editCurrent').onclick=()=>showTab('dados');$('clearForm').onclick=()=>{if(confirm('Limpar os campos do formulário?')){['municipio','estado','dataRef','total6','sem6','total4','sem4','observacoes'].forEach(id=>$(id).value='');$('ano').value='2026';$('periodoNumero').value='1';updatePeriod();calc();currentId=null}};
+function renderHistory(){let q=$('searchHistory').value.toLowerCase(),db=getDB().filter(d=>(d.municipio+' '+d.periodo).toLowerCase().includes(q));$('historyBody').innerHTML=db.length?db.map(d=>`<tr><td><b>${esc(d.municipio)}</b></td><td>${esc(d.periodo)}</td><td>${dateBR(d.dataRef)}</td><td>${pct(d.taxa||0)}</td><td>${new Date(d.createdAt).toLocaleDateString('pt-BR')}</td><td><button class="btn light" onclick="openReport('${d.id}')">Abrir</button> <button class="btn light" onclick="duplicateReport('${d.id}')">Duplicar</button> <button class="btn danger" onclick="deleteReport('${d.id}')">Excluir</button></td></tr>`).join(''):`<tr><td colspan="6" class="empty">Nenhum relatório encontrado.</td></tr>`;$('historyCount').textContent=`${db.length} relatório(s) encontrado(s).`}
+function fillFormFromReport(d){$('municipio').value=d.municipio||'';$('estado').value=d.estado||'';$('dataRef').value=d.dataRef||'';$('total6').value=d.total6??d.t6??0;$('sem6').value=d.sem6??d.s6??0;$('total4').value=d.total4??d.t4??0;$('sem4').value=d.sem4??d.s4??0;$('observacoes').value=d.observacoes||'';$('ano').value=d.ano||Number('20'+String(d.periodo||'P26.1').slice(1,3));$('periodoNumero').value=d.periodoNumero||Number(String(d.periodo||'P26.1').split('.')[1])||1;updatePeriod();calc();}
+window.openReport=id=>{let d=getDB().find(x=>x.id===id);if(!d)return;currentId=d.id;fillFormFromReport(d);$('reportOutput').innerHTML=buildReport(d);showTab('previewPanel')};window.duplicateReport=id=>{let d=getDB().find(x=>x.id===id);if(!d)return;currentId=null;fillFormFromReport(d);showTab('dados')};window.deleteReport=id=>{if(confirm('Excluir este relatório do banco local?')){setDB(getDB().filter(x=>x.id!==id));renderHistory()}};$('searchHistory').oninput=renderHistory;
+
+function readDraftState(){
+  let c=calc();
+  return {
+    currentId,
+    municipio:$('municipio').value.trim(),
+    estado:$('estado').value.trim(),
+    ano:Number($('ano').value)||2026,
+    periodoNumero:Number($('periodoNumero').value)||1,
+    periodoCodigo:$('periodoCodigo').value,
+    dataRef:$('dataRef').value,
+    total6:c.t6,sem6:c.s6,total4:c.t4,sem4:c.s4,
+    observacoes:$('observacoes').value,
+    municipios:Array.isArray(municipios)?municipios:[],
+    ocrText:$('ocrText')?$('ocrText').value:'',
+    calendarImageData:calendarImageData||'',
+    calendarYear:$('calendarYear')?Number($('calendarYear').value)||2026:2026,
+    savedAt:new Date().toISOString()
+  };
+}
+function applyDraftState(dr){
+  if(!dr||typeof dr!=='object') return;
+  if('currentId' in dr) currentId=dr.currentId||null;
+  if('municipio' in dr) $('municipio').value=dr.municipio||'';
+  if('estado' in dr) $('estado').value=dr.estado||'';
+  if('ano' in dr&&dr.ano) $('ano').value=String(dr.ano);
+  if('periodoNumero' in dr&&dr.periodoNumero) $('periodoNumero').value=String(dr.periodoNumero);
+  updatePeriod();
+  if('dataRef' in dr) $('dataRef').value=dr.dataRef||'';
+  if('total6' in dr) $('total6').value=dr.total6??0;
+  if('sem6' in dr) $('sem6').value=dr.sem6??0;
+  if('total4' in dr) $('total4').value=dr.total4??0;
+  if('sem4' in dr) $('sem4').value=dr.sem4??0;
+  if('observacoes' in dr) $('observacoes').value=dr.observacoes||'';
+  if(Array.isArray(dr.municipios)){
+    municipios=dr.municipios.filter(Boolean);
+    if($('municipiosList')) $('municipiosList').innerHTML=municipios.map(x=>`<option value="${esc(x)}">`).join('');
+  }
+  if($('ocrText')&&'ocrText' in dr) $('ocrText').value=dr.ocrText||'';
+  if('calendarImageData' in dr){
+    calendarImageData=dr.calendarImageData||'';
+    if($('calendarImageArea')) $('calendarImageArea').innerHTML=calendarImageData?`<img class="calendar-photo" src="${calendarImageData}" alt="Imagem do calendário carregada">`:'';
+  }
+  if($('calendarYear')&&dr.calendarYear) $('calendarYear').value=String(dr.calendarYear);
+  calc();
+}
+function buildBackupPayload(){
+  let st=getSettings();
+  let draft=readDraftState();
+  st.draft=draft;
+  saveSettings(st);
+  return {
+    app:'Sistema de Relatórios Presença',
+    version:4,
+    exportedAt:new Date().toISOString(),
+    reports:getDB(),
+    draft,
+    settings:st
+  };
+}
+function downloadJsonBackup(payload,filename){
+  let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+$('exportBackup').onclick=()=>{downloadJsonBackup(buildBackupPayload(),'backup-relatorios-presenca.json')};$('backupFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),incoming=Array.isArray(obj)?obj:obj.reports;let calYears=obj.settings&&obj.settings.calendars?Object.keys(obj.settings.calendars).join(', '):'nenhum';if($('backupPreview')){$('backupPreview').style.display='block';$('backupPreview').textContent=`Prévia do arquivo: ${Array.isArray(incoming)?incoming.length:0} relatório(s) · calendários: ${calYears} · rascunho: ${(obj.draft||(obj.settings&&obj.settings.draft))?'sim':'não'}.`;}if(!confirm(`Importar backup de "${f.name}"? Relatórios com o mesmo ID e configurações/rascunho serão mesclados.`)){e.target.value='';return}let mergedSettings={...getSettings(),...(obj.settings||{})};
+  if(obj.settings&&obj.settings.calendars){mergedSettings.calendars={...(getSettings().calendars||{}),...obj.settings.calendars};}
+  let incomingDraft=obj.draft||(obj.settings&&obj.settings.draft)||null;
+  if(incomingDraft) mergedSettings.draft=incomingDraft;
+  saveSettings(mergedSettings);loadLogos();renderCalendar();
+  if(incomingDraft) applyDraftState(incomingDraft);if(!Array.isArray(incoming))throw Error('Formato inválido');let db=getDB();incoming.forEach(d=>{if(!d.id)d.id=crypto.randomUUID();let i=db.findIndex(x=>x.id===d.id);if(i>=0)db[i]=d;else db.push(d)});setDB(db);alert(`${incoming.length} relatório(s) importado(s).`);renderHistory()}catch(err){alert('Não foi possível importar o backup: '+err.message)}e.target.value=''};
+$('resetAllData').onclick=()=>{
+  if(!confirm('ATENÇÃO: Isso apagará TODOS os relatórios salvos, logomarcas, configurações e calendários personalizados deste navegador.\n\nDeseja continuar?')) return;
+  if(!confirm('Confirmação final: esta ação não pode ser desfeita. Faça um backup antes se precisar dos dados.\n\nApagar tudo agora?')) return;
+  localStorage.removeItem('presenca_reports');
+  localStorage.removeItem('presenca_settings');
+  currentId=null;
+  municipios=[];
+  if($('municipiosList')) $('municipiosList').innerHTML='';
+  ['municipio','estado','dataRef','total6','sem6','total4','sem4','observacoes'].forEach(id=>{if($(id))$(id).value=''});
+  $('ano').value='2026';
+  $('periodoNumero').value='1';
+  updatePeriod();
+  for(let i=1;i<=4;i++){
+    if($('logoPreview'+i)) $('logoPreview'+i).innerHTML='<span class="small">Sem logomarca</span>';
+    if($('logo'+i)) $('logo'+i).value='';
+  }
+  applyLogoSettings();
+  if($('calendarImage')) $('calendarImage').value='';
+  calendarImageData='';
+  if($('calendarImageArea')) $('calendarImageArea').innerHTML='';
+  if($('ocrText')) $('ocrText').value='';
+  if($('calendarYear')) $('calendarYear').value='2026';
+  renderCalendar();
+  calc();
+  $('reportOutput').innerHTML='<div class="empty">Preencha os dados e selecione “Gerar relatório”.</div>';
+  renderHistory();
+  alert('Todos os dados foram resetados com sucesso.');
+};
+const BIENNIUM_MAP=[
+  {num:1,m1:'fev',m2:'mar',keys:['fevereiro','março','marco']},
+  {num:2,m1:'abr',m2:'mai',keys:['abril','maio']},
+  {num:3,m1:'jun',m2:'jul',keys:['junho','julho']},
+  {num:4,m1:'ago',m2:'set',keys:['agosto','setembro']},
+  {num:5,m1:'out',m2:'nov',keys:['outubro','novembro']}
+];
+function toPtNum(v){return Number(String(v??'0').replace(/\s+/g,'').replace(/\./g,'').replace(',','.'))||0}
+function detectPeriodFromLabel(label){
+  const txt=String(label||'').toLowerCase();
+  const ym=txt.match(/\b(20\d{2})\b/);
+  const year=ym?Number(ym[1]):null;
+  const biennium=BIENNIUM_MAP.find(b=>b.keys.some(k=>txt.includes(k)))||null;
+  return{year,biennium};
+}
+function pickSemInfCsv(row,biennium,mode){
+  const pref=(mode==='m1'||mode==='m2')?mode:'m2';
+  const keys=Object.keys(row);
+  if(biennium){
+    const order=pref==='m1'?[biennium.m1,biennium.m2]:[biennium.m2,biennium.m1];
+    for(const abbr of order){
+      const k=keys.find(h=>new RegExp('^sem\\s*inf\\.?\\s*'+abbr,'i').test(h));
+      if(k&&String(row[k]??'').trim()!=='') return{val:toPtNum(row[k]),col:k};
+    }
+  }
+  const fallback=keys.find(h=>/^sem\s*inf/i.test(h));
+  return{val:toPtNum(fallback?row[fallback]:0),col:fallback||'Sem Inf.'};
+}
+function checkCsvConsistency(row,biennium,mode,total,sem){
+  const pref=(mode==='m1'||mode==='m2')?mode:(biennium?'m2':'m2');
+  const abbr=biennium?(pref==='m1'?biennium.m1:biennium.m2):'';
+  const percKey=abbr?Object.keys(row).find(h=>new RegExp('^perc\\.?\\s*sem\\s*inf\\.?\\s*'+abbr,'i').test(h)):null;
+  if(!percKey||!total) return '';
+  const perc=toPtNum(row[percKey]);
+  if(!perc) return '';
+  const expected=Math.round((perc/100)*total);
+  if(Math.abs(expected-sem)>1) return `Divergência em ${percKey}: esperado ~${expected}, lido ${sem}. `;
+  return '';
+}
+async function parsePosicaoGeralCsv(file){
+  const raw=(await file.text()).replace(/^\uFEFF/,'');
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const em=raw.match(/Relatório emitido em\s+(\d{2})\/(\d{2})\/(\d{4})/i);
+  if(em) $('dataRef').value=`${em[3]}-${em[2]}-${em[1]}`;
+  const headerIdx=lines.findIndex(l=>l.includes('Município')&&l.includes('Total Geral Período'));
+  if(headerIdx<0) throw new Error('Cabeçalho do Relatório Posição Geral não encontrado no CSV.');
+  const sep=lines[headerIdx].includes(';')?';':',';
+  const headers=lines[headerIdx].split(sep).map(h=>h.trim());
+  const rows=lines.slice(headerIdx+1).map(line=>{
+    const cols=line.split(sep).map(c=>c.trim());
+    return Object.fromEntries(headers.map((h,i)=>[h,cols[i]??'']));
+  }).filter(r=>r['Município']);
+  if(!rows.length) throw new Error('Nenhuma linha de município encontrada no CSV.');
+  const munList=[...new Set(rows.map(r=>r['Município']).filter(Boolean))];
+  municipios=munList;
+  if($('municipiosList')) $('municipiosList').innerHTML=municipios.map(x=>`<option value="${esc(x)}">`).join('');
+  const alvo=($('municipio').value||'').trim().toLowerCase();
+  const filtradas=alvo?rows.filter(r=>String(r['Município']).toLowerCase()===alvo):rows;
+  const base=(filtradas.length?filtradas:rows).sort((a,b)=>toPtNum(b['Total Geral Período'])-toPtNum(a['Total Geral Período']));
+  const f6=base[0],f4=base[1];
+  const selectedPeriodo=Number(($('csvPeriodo')?$('csvPeriodo').value:$('periodoNumero').value)||0);
+  const{year,biennium}=detectPeriodFromLabel(f6['Ano/Período']);
+  if(year) $('ano').value=String(year);
+  const activeNum=selectedPeriodo||(biennium?biennium.num:Number($('periodoNumero').value)||1);
+  const activeBiennium=BIENNIUM_MAP.find(b=>b.num===activeNum)||biennium;
+  $('periodoNumero').value=String(activeNum);updatePeriod();
+  const mode='m2';
+  $('municipio').value=f6['Município'];
+  $('estado').value=f6['Estado']||$('estado').value;
+  const t6=toPtNum(f6['Total Geral Período']),s6Obj=pickSemInfCsv(f6,activeBiennium,mode);
+  $('total6').value=t6;$('sem6').value=s6Obj.val;
+  let warn=checkCsvConsistency(f6,activeBiennium,mode,t6,s6Obj.val);
+  let t4=0,s4Val=0;
+  if(f4){
+    t4=toPtNum(f4['Total Geral Período']);const s4Obj=pickSemInfCsv(f4,activeBiennium,mode);s4Val=s4Obj.val;
+    $('total4').value=t4;$('sem4').value=s4Val;
+    warn+=checkCsvConsistency(f4,activeBiennium,mode,t4,s4Val);
+  }
+  calc();
+  const perTxt=activeBiennium?`P${String(year||$('ano').value).slice(-2)}.${activeBiennium.num} (${monthPairs[activeBiennium.num-1]})`:'período não identificado';
+  $('importStatus').textContent=`CSV lido (${rows.length} linha(s)). Faixas separadas por porte (06–18: ${t6}; 04–06: ${t4}) usando ${s6Obj.col} · ${perTxt}. ${warn}Confira antes de gerar o relatório.`;
+  $('importStatus').className=warn?'notice warning':'notice success';
+}
+$('loadXlsx').onclick=async()=>{let f=$('xlsxFile').files[0];if(!f){alert('Selecione uma planilha Excel ou CSV.');return}
+  if(/\.csv$/i.test(f.name)||f.type==='text/csv'){try{await parsePosicaoGeralCsv(f)}catch(err){console.error(err);$('importStatus').textContent='Não foi possível interpretar o CSV: '+err.message;$('importStatus').className='notice warning'}return}
+  if(!window.XLSX){alert('A biblioteca de leitura Excel não carregou. Verifique sua conexão com a internet.');return}try{let buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),sheetNames=wb.SheetNames,report=wb.Sheets['Relatório Municipal'];if(report){let get=cell=>report[cell]?.v;if(get('C9'))$('municipio').value=get('C9');if(get('F4')){let v=String(get('F4'));let m=v.match(/P(\d{2})\.(\d)/);if(m){$('ano').value=2000+Number(m[1]);$('periodoNumero').value=Number(m[2]);updatePeriod()}}if(get('F5'))$('dataRef').value=toISO(get('F5'))}const findRow=(name,municipio)=>{let sh=wb.Sheets[name];if(!sh)return null;let rows=XLSX.utils.sheet_to_json(sh,{defval:null});return rows.find(r=>String(r['MUNICÍPIO']||'').trim().toLowerCase()===municipio.toLowerCase())||rows[0]};let m=$('municipio').value.trim(),a=findRow('Estudantes de 6 a 18 anos incom',m),b=findRow('Estudantes de 4 a 6 anos incomp',m);if(a){$('total6').value=Number(a['TOTAL GERAL PERÍODO']||0);$('sem6').value=Number(a['SEM_INF_SEGUNDO_PERIODO - MAIO']??a['SEM_INF_PRIMEIRO_PERIODO - ABRIL']??0);$('estado').value=a['ESTADO']||$('estado').value}if(b){$('total4').value=Number(b['TOTAL GERAL PERÍODO']||0);$('sem4').value=Number(b['SEM_INF_SEGUNDO_PERIODO - MAIO']??b['SEM_INF_PRIMEIRO_PERIODO - ABRIL']??0);$('estado').value=b['ESTADO']||$('estado').value}if(sheetNames.includes('Lista Municípios')){municipios=XLSX.utils.sheet_to_json(wb.Sheets['Lista Municípios'],{header:1,defval:''}).flat().filter(Boolean);$('municipiosList').innerHTML=municipios.map(x=>`<option value="${esc(x)}">`).join('')}calc();$('importStatus').textContent=`Planilha lida: ${sheetNames.length} abas identificadas. ${a?'Base 06–18 carregada. ':'Base 06–18 não localizada. '}${b?'Base 04–06 carregada.':'Base 04–06 não localizada.'} Confira a competência dos números antes de gerar o relatório.`;$('importStatus').className='notice success'}catch(err){console.error(err);$('importStatus').textContent='Não foi possível interpretar a planilha: '+err.message;$('importStatus').className='notice warning'}};
+function toISO(v){if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;if(typeof v==='number'){let d=XLSX.SSF.parse_date_code(v);return d?`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`:''}let d=new Date(v);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+initCalendar();loadLogos();
+let _initSettings=getSettings();
+if(_initSettings.draft) applyDraftState(_initSettings.draft);
+else calc();
+renderHistory();
+</script><!-- ===== NUVEM: Firebase (login Google) =====
+  1) Crie um projeto em https://console.firebase.google.com
+  2) Ative Authentication > Sign-in method > Google
+  3) Ative Firestore Database (modo producao) e cole as regras do arquivo REGRAS-FIRESTORE.txt
+  4) Em Configuracoes do projeto > Seus apps > Web, copie o firebaseConfig e cole abaixo
+-->
+<style>
+#cloudOverlay{position:fixed;inset:0;background:rgba(10,25,18,.92);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+#cloudCard{background:#fff;border-radius:16px;padding:32px;max-width:380px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#cloudCard h2{margin:0 0 8px;color:#14532d}
+#cloudCard p{color:#444;font-size:14px;line-height:1.5}
+#cloudLogin{background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+#cloudLogin:hover{background:#f3f4f6}
+#cloudStatus{font-size:13px;color:#b91c1c;min-height:18px}
+#cloudBar{position:fixed;bottom:12px;right:12px;z-index:99998;background:#14532d;color:#fff;border-radius:999px;padding:8px 14px;font:13px system-ui;display:none;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#cloudBar button{background:#fff;color:#14532d;border:0;border-radius:999px;padding:4px 10px;font-weight:700;cursor:pointer}
+</style>
+<div id="cloudOverlay"><div id="cloudCard">
+<h2>Relatório Bolsa Família</h2>
+<p>Entre com sua conta Google para acessar seus dados na nuvem. Só você tem acesso.</p>
+<button id="cloudLogin">Entrar com Google</button>
+<p id="cloudStatus"></p>
+</div></div>
+<div id="cloudBar"><span id="cloudInfo"></span><a href="index.html" style="color:#fff;text-decoration:none;border:1px solid #ffffff55;padding:4px 10px;border-radius:8px">⌂ Início</a><button id="cloudOut">Sair</button></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+// ===== COLE AQUI o firebaseConfig do seu projeto =====
+const firebaseConfig = {
+  apiKey:"AIzaSyC7juXSlOYVEJPtmPWPGrTkeXKjLvBKol8",
+  authDomain: "gestor-de-servidores-a64d3.firebaseapp.com",
+  projectId: "gestor-de-servidores-a64d3",
+  storageBucket: "gestor-de-servidores-a64d3.firebasestorage.app",
+  messagingSenderId: "686398904865",
+  appId: "1:686398904865:web:b9a70c71e64b41ac3da160"
+};
+// =====================================================
+
+const KEYS = ['presenca_reports','presenca_settings'];
+const overlay = document.getElementById('cloudOverlay');
+const status = document.getElementById('cloudStatus');
+const bar = document.getElementById('cloudBar');
+const info = document.getElementById('cloudInfo');
+let user = null, timer = null, applying = false;
+
+if (firebaseConfig.apiKey === 'COLE_AQUI') {
+  status.textContent = 'Falta colar o firebaseConfig no arquivo (veja as instruções no topo do código).';
+} else {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').textContent = 'Não foi possível entrar: ' + e.message; });
+  const db = getFirestore(app);
+
+  const readLocal = () => Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]));
+  async function upload() {
+    if (!user || applying) return;
+    try {
+      await setDoc(doc(db, 'usuarios', user.uid), { dados: readLocal(), atualizadoEm: serverTimestamp() }, { merge: true });
+      info.textContent = '☁️ Salvo na nuvem · ' + user.email;
+    } catch (e) {
+      info.textContent = '⚠️ Erro ao salvar na nuvem: ' + e.message;
+    }
+  }
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(upload, 1200); };
+
+  // Qualquer salvamento do sistema (localStorage) agenda envio para a nuvem
+  const origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    origSet.call(this, k, v);
+    if (this === localStorage && KEYS.includes(k)) schedule();
+  };
+
+  document.getElementById('cloudLogin').onclick = async () => {
+    status.textContent = '';
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try { await signInWithPopup(auth, provider); }
+    catch (e) {
+      if (['auth/popup-blocked','auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)) {
+        try { await signInWithRedirect(auth, provider); }
+        catch (e2) { status.textContent = 'Não foi possível entrar: ' + e2.message; }
+      } else {
+        status.textContent = 'Não foi possível entrar: ' + e.message;
+      }
+    }
+  };
+  document.getElementById('cloudOut').onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (u) => {
+    user = u;
+    if (!u) { overlay.style.display = 'flex'; bar.style.display = 'none'; return; }
+    try {
+      const snap = await getDoc(doc(db, 'usuarios', u.uid));
+      if (snap.exists() && snap.data().dados) {
+        const cloud = snap.data().dados;
+        const local = readLocal();
+        if (JSON.stringify(cloud) !== JSON.stringify(local)) {
+          applying = true;
+          KEYS.forEach(k => { if (cloud[k] != null) origSet.call(localStorage, k, cloud[k]); });
+          sessionStorage.setItem('cloudLoaded', '1');
+          location.reload();
+          return;
+        }
+      } else {
+        await upload(); // primeira vez: sobe os dados atuais deste navegador
+      }
+    } catch (e) {
+      status.textContent = 'Erro ao carregar da nuvem: ' + e.message;
+      return;
+    }
+    overlay.style.display = 'none';
+    bar.style.display = 'flex';
+    info.textContent = '☁️ ' + u.email;
+  });
+}
+</script>
+</body></html>
