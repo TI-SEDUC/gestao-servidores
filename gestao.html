@@ -1286,7 +1286,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 0 8px}
       <div class="panel-head">
         <div>
           <h2>Histórico e auditoria de alterações</h2>
-          <span class="count">Últimos 500 eventos registrados neste navegador</span>
+          <span class="count">Últimos 500 eventos registrados</span>
         </div>
         <div class="records-tools">
           <input id="auditSearch" placeholder="Filtrar histórico..." style="width:220px">
@@ -1305,7 +1305,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 0 8px}
     <section class="panel">
       <div class="panel-head">
         <h2>Configurações, exportação e backup</h2>
-        <span class="count" id="saveState">Dados armazenados neste navegador</span>
+        <span class="count" id="saveState">Dados salvos na nuvem</span>
       </div>
 
       <div class="settings-grid">
@@ -1395,7 +1395,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 0 8px}
 
         <div class="settings-card span2 danger-zone">
           <h3>Zona de risco — Resetar dados locais</h3>
-          <p>Apaga permanentemente todos os registros salvos neste navegador (<code>localStorage</code>). Recomenda-se exportar um backup JSON antes.</p>
+          <p>Apaga permanentemente todos os registros, inclusive da nuvem. Recomenda-se exportar um backup JSON antes.</p>
           <div class="settings-actions">
             <button type="button" class="danger" id="resetLocalBtn">Resetar todos os dados locais</button>
           </div>
@@ -3168,7 +3168,7 @@ $('recordForm').onsubmit = async e => {
   $('recordId').value = '';
   previousReasonValue = ''; previousBondValue = '';
   applyReplacementLock('','');
-  persistRecords('Salvo neste navegador');
+  persistRecords('Salvo na nuvem');
   setTab('records', true);
 };
 
@@ -3200,7 +3200,7 @@ $('clearAuditBtn').onclick = async () => {
   if(!auditLog.length) return;
   const ok = await askConfirm({
     title: 'Limpar histórico',
-    message: 'Apagar todos os registros de auditoria salvos neste navegador? Os cadastros de servidores não serão afetados.',
+    message: 'Apagar todos os registros de auditoria, inclusive da nuvem? Os cadastros de servidores não serão afetados.',
     okText: 'Limpar histórico',
     danger: true
   });
@@ -3493,7 +3493,7 @@ $('resetLocalBtn').onclick = async () => {
   if(!records.length && !localStorage.getItem(KEY)){ toast('Não há dados locais para resetar.', 'info'); return; }
   const ok1 = await askConfirm({
     title: 'Resetar todos os dados',
-    message: `Isso apagará todos os ${records.length} registro(s) salvos localmente neste navegador.`,
+    message: `Isso apagará todos os ${records.length} registro(s), inclusive da nuvem.`,
     okText: 'Continuar',
     badge: 'Perigo',
     danger: true
