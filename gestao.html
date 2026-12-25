@@ -3892,7 +3892,7 @@ if (firebaseConfig.apiKey === 'COLE_AQUI') {
 getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').textContent = 'Não foi possível entrar: ' + e.message; });
   const db = getFirestore(app);
 
-  const readLocal = () => Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)]));
+  const readLocal = () => Object.fromEntries(KEYS.map(k => { const v = localStorage.getItem(k); return [k, typeof v === 'string' ? v : null]; }));
   async function upload() {
     if (!user || applying) return;
     try {
