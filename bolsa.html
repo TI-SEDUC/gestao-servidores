@@ -308,8 +308,9 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
   }
 }
 
+@media print{#cloudBar,#cloudOverlay{display:none!important}}
 </style></head><body>
-<header><div class="brand"><div class="brandmark">P</div><div><h1>Sistema de Relatórios · Presença</h1><p>Programa Bolsa Família na Educação | Painel de acompanhamento das condicionalidades</p></div></div><div class="tag">GESTÃO MUNICIPAL · RELATÓRIOS</div></header>
+<header><div class="brand"><div class="brandmark" id="brandmark" title="Clique para adicionar sua logo" style="cursor:pointer;overflow:hidden">P</div><input type="file" id="headerLogoFile" accept="image/*" style="display:none"><div><h1>Sistema de Relatórios · Presença</h1><p>Programa Bolsa Família na Educação | Painel de acompanhamento das condicionalidades</p></div></div><div class="tag">GESTÃO MUNICIPAL · RELATÓRIOS</div></header>
 <div class="shell"><nav class="tabs no-print"><button class="tab active" data-tab="dados">1. Painel e dados</button><button class="tab" data-tab="previewPanel">2. Relatório</button><button class="tab" data-tab="calendario">3. Calendário anual</button><button class="tab" data-tab="historico">4. Banco de relatórios</button><button class="tab" data-tab="backup">5. Backup</button></nav>
 <section class="panel active" id="dados">
 <div class="card"><div class="toolbar"><div><h2>Painel de indicadores</h2><p class="sub" style="margin:4px 0 0">Resumo visual calculado automaticamente a partir dos quantitativos informados.</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag" id="deltaBadge" style="color:var(--teal);border-color:#bfe5d8">Δ vs anterior: —</span><span class="tag" style="color:var(--blue);border-color:#cfe0f0">ATUALIZAÇÃO AUTOMÁTICA</span></div></div><div class="stats"><div class="stat" style="--accent:var(--blue)"><span>Público total</span><strong id="sTotal">0</strong><small>Estudantes nas duas faixas</small></div><div class="stat" style="--accent:var(--teal)"><span>Com informação registrada</span><strong id="sInfo">0</strong><small>Frequência ou infrequência</small></div><div class="stat" style="--accent:var(--gold)"><span>Sem informação</span><strong id="sSem">0</strong><small>Necessitam de verificação</small></div><div class="stat" style="--accent:var(--orange)"><span>Taxa de acompanhamento</span><strong id="sTaxa">0%</strong><small>TAFE · taxa geral</small></div></div>
@@ -334,7 +335,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;p
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script>
 const $=id=>document.getElementById(id),fields=['municipio','estado','periodoCodigo','dataRef','total6','sem6','total4','sem4','observacoes'];let currentId=null,municipios=[];
 
-function getSettings(){try{let d=JSON.parse(localStorage.getItem('presenca_settings')||'{}');return{logos:Array.isArray(d.logos)?d.logos:[],calendars:(d.calendars&&typeof d.calendars==='object')?d.calendars:{},logoHeight:Number(d.logoHeight)||62,logoAlign:d.logoAlign||'center',draft:(d.draft&&typeof d.draft==='object')?d.draft:null}}catch(e){return{logos:[],calendars:{},logoHeight:62,logoAlign:'center',draft:null}}}
+function getSettings(){try{let d=JSON.parse(localStorage.getItem('presenca_settings')||'{}');return{logos:Array.isArray(d.logos)?d.logos:[],calendars:(d.calendars&&typeof d.calendars==='object')?d.calendars:{},logoHeight:Number(d.logoHeight)||62,logoAlign:d.logoAlign||'center',headerLogo:d.headerLogo||'',draft:(d.draft&&typeof d.draft==='object')?d.draft:null}}catch(e){return{logos:[],calendars:{},logoHeight:62,logoAlign:'center',headerLogo:'',draft:null}}}
 function saveSettings(o){localStorage.setItem('presenca_settings',JSON.stringify(o))}
 function applyLogoSettings(){let st=getSettings(),h=Math.max(24,Math.min(120,Number(st.logoHeight)||62)),a=st.logoAlign||'center';if($('logoHeight')){$('logoHeight').value=h;$('logoHeightValue').textContent=h+' px'}if($('logoAlign'))$('logoAlign').value=a;document.querySelectorAll('.logo-preview img').forEach(img=>{img.style.maxHeight=h+'px';img.style.maxWidth='180px'})}
 function clearLogo(n){let st=getSettings();st.logos[n-1]='';saveSettings(st);$('logoPreview'+n).innerHTML='<span class="small">Sem logomarca</span>';if($('logo'+n))$('logo'+n).value='';applyLogoSettings()}
@@ -741,5 +742,9 @@ getRedirectResult(auth).catch(e => { document.getElementById('cloudStatus').text
     info.textContent = '☁️ ' + u.email;
   });
 }
+</script>
+<script>
+(function(){function apply(){try{var st=JSON.parse(localStorage.getItem('presenca_settings')||'{}');var bm=document.getElementById('brandmark');if(st.headerLogo){bm.innerHTML='<img src="'+st.headerLogo+'" alt="Logo" style="width:100%;height:100%;object-fit:contain;background:#fff">';}else{bm.textContent='P';}}catch(e){}}
+document.addEventListener('DOMContentLoaded',function(){apply();var bm=document.getElementById('brandmark'),inp=document.getElementById('headerLogoFile');bm.onclick=function(){inp.click()};inp.onchange=function(){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var st={};try{st=JSON.parse(localStorage.getItem('presenca_settings')||'{}')}catch(e){}st.headerLogo=r.result;localStorage.setItem('presenca_settings',JSON.stringify(st));apply();};r.readAsDataURL(f);};});})();
 </script>
 </body></html>
